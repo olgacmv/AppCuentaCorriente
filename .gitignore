@@ -1,0 +1,12 @@
+# ===== Archivos que Git NO debe subir al repositorio =====
+
+# Código compilado por Maven (se regenera solo al ejecutar)
+target/
+
+# Configuración personal de IntelliJ (cada persona tiene la suya)
+.idea/
+*.iml
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
