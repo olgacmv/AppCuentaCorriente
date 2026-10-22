@@ -1,0 +1,65 @@
+# AppCuentaCorriente
+
+Software de un cajero automático que gestiona cuentas corrientes: permite crear cuentas, consultar sus datos, abonar dinero y realizar cargos, respetando reglas de validación sobre el saldo.
+
+> Proyecto académico desarrollado para la **Evaluación Sumativa 1** del ramo **Programación Orientada a Objetos (IF103)**, Instituto Profesional San Sebastián.
+
+## Tecnologías
+
+| Herramienta | Versión |
+|---|---|
+| Java (JDK Eclipse Temurin) | 21 |
+| Maven | Gestor de construcción del proyecto |
+| IntelliJ IDEA | IDE de desarrollo |
+
+## Estructura del proyecto
+
+```
+AppCuentaCorriente
+├── pom.xml                         → Configuración de Maven
+└── src/main/java
+    ├── app
+    │   └── Main.java               → Clase principal: ejecuta los casos de uso
+    └── cuentas
+        └── CuentaCorriente.java    → Clase que modela una cuenta corriente
+```
+
+El código se separa en dos packages según su responsabilidad:
+
+- **`cuentas`**: contiene la lógica del negocio, es decir, qué es una cuenta y qué puede hacer.
+- **`app`**: contiene el programa que utiliza las cuentas. Importa la clase `CuentaCorriente` desde el package `cuentas`.
+
+## Clase `CuentaCorriente`
+
+| Elemento | Descripción |
+|---|---|
+| `titular` (String) | Nombre del dueño de la cuenta. **Obligatorio**. |
+| `saldo` (Integer) | Dinero disponible. **Opcional**: si no se indica o es negativo, parte en 0. |
+| Constructores | Dos constructores sobrecargados: solo con titular, o con titular y saldo inicial. |
+
+## Cómo ejecutar
+
+**Desde IntelliJ IDEA**
+
+1. Abrir la carpeta del proyecto (archivo `pom.xml` → *Open as Project*).
+2. Configurar el JDK 21 en *File > Project Structure > Project > SDK*.
+3. Abrir `src/main/java/app/Main.java` y ejecutar con el botón ▶ junto al método `main`.
+
+**Desde la terminal** (con Maven instalado)
+
+```bash
+mvn compile
+java -cp target/classes app.Main
+```
+
+## Avance del proyecto
+
+- [x] **Etapa 1**: estructura del proyecto, atributos y constructores con validación
+- [ ] **Etapa 2**: métodos setters y `toString`
+- [ ] **Etapa 3**: métodos `abonar` y `cargar`, y casos de prueba en `main`
+
+## Autores
+
+**Gerson Osterlund,**
+**Olga Mendez**
+Técnico en Programación y Sistemas, Instituto Profesional San Sebastián
