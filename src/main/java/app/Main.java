@@ -41,5 +41,52 @@ public class Main {
         System.out.println("--- Caso 6: asignar un saldo negativo con setSaldo ---");
         cuenta2.setSaldo(-20000);
         System.out.println(cuenta2);
+
+        CuentaCorriente cuenta4 = new CuentaCorriente("Pedro Lagos", 100000);
+
+        // Caso 7: abonar una cantidad válida
+        System.out.println("--- Caso 7: abonar 25000 ---");
+        System.out.println(cuenta4);
+        boolean abonoValido = cuenta4.abonar(25000);
+        System.out.println("Operación aplicada: " + abonoValido);
+        System.out.println(cuenta4);
+
+        // Caso 8: intentar abonar una cantidad negativa
+        System.out.println("--- Caso 8: abonar -5000 ---");
+        System.out.println(cuenta4);
+        boolean abonoNegativo = cuenta4.abonar(-5000);
+        System.out.println("Operación aplicada: " + abonoNegativo);
+        System.out.println(cuenta4);
+
+        // Caso 9: cargar una cantidad válida
+        System.out.println("--- Caso 9: cargar 30000 ---");
+        System.out.println(cuenta4);
+        boolean cargaValida = cuenta4.cargar(30000);
+        System.out.println("Operación aplicada: " + cargaValida);
+        System.out.println(cuenta4);
+
+        // Caso 10: cargar más que el saldo disponible
+        System.out.println("--- Caso 10: cargar 500000, más de lo disponible ---");
+        System.out.println(cuenta4);
+        boolean cargaExcesiva = cuenta4.cargar(500000);
+        System.out.println("Operación aplicada: " + cargaExcesiva);
+        System.out.println(cuenta4);
+
+        // Caso 11: abonar y cargar una cantidad con comisión
+        System.out.println("--- Caso 11: abonar 50000 y cargar 10000 con comisión de 500 ---");
+        System.out.println(cuenta4);
+        boolean abonoPrevio = cuenta4.abonar(50000);
+        System.out.println("Abono aplicado: " + abonoPrevio);
+        System.out.println(cuenta4);
+        boolean cargaConComision = cuenta4.cargar(10000, 500);
+        System.out.println("Operación aplicada: " + cargaConComision);
+        System.out.println(cuenta4);
+
+        // Caso 12: intentar cargar una cantidad negativa
+        System.out.println("--- Caso 12: cargar -1000 ---");
+        System.out.println(cuenta4);
+        boolean cargaNegativa = cuenta4.cargar(-1000);
+        System.out.println("Operación aplicada: " + cargaNegativa);
+        System.out.println(cuenta4);
     }
 }

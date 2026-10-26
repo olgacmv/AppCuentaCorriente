@@ -39,6 +39,9 @@ El código se separa en dos packages según su responsabilidad:
 | Setters | Permiten actualizar el titular y el saldo aplicando las validaciones correspondientes. |
 | Validaciones reutilizables | Métodos privados validan el titular obligatorio y reemplazan saldos nulos o negativos por 0. |
 | `toString` | Devuelve una representación textual con el titular y el saldo de la cuenta. |
+| `abonar` | Suma una cantidad positiva al saldo. |
+| `cargar` | Descuenta una cantidad positiva; si supera el saldo, lo deja en 0. |
+| `cargar` con comisión | Sobrecarga que descuenta una cantidad positiva más una comisión positiva. |
 
 ## Cómo ejecutar
 
@@ -59,7 +62,7 @@ java -cp target/classes app.Main
 
 - [x] **Etapa 1**: estructura del proyecto, atributos y constructores con validación
 - [x] **Etapa 2**: métodos setters, validaciones reutilizables y `toString`
-- [ ] **Etapa 3**: métodos `abonar` y `cargar`, y casos de prueba en `main`
+- [x] **Etapa 3**: métodos `abonar` y `cargar`, y casos de prueba en `main`
 
 ## Autores
 

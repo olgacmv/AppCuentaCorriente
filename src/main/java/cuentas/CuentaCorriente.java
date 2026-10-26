@@ -61,6 +61,16 @@ public class CuentaCorriente {
         return saldo;
     }
 
+    /**
+     * Verifica que una cantidad sea distinta de nula y mayor que cero.
+     *
+     * @param cantidad cantidad que se desea validar
+     * @return true si la cantidad es válida; false en caso contrario
+     */
+    private boolean esCantidadValida(Integer cantidad) {
+        return cantidad != null && cantidad > 0;
+    }
+
     // ===== GETTERS (métodos de acceso) =====
     // Permiten LEER los atributos privados desde otras clases.
 
@@ -102,5 +112,49 @@ public class CuentaCorriente {
     @Override
     public String toString() {
         return "CuentaCorriente{titular='" + titular + "', saldo=" + saldo + "}";
+    }
+
+    // ===== OPERACIONES DEL CAJERO =====
+
+    /**
+     * Abona una cantidad al saldo si es distinta de nula y mayor que cero.
+     *
+     * @param cantidad cantidad que se desea abonar
+     * @return true si el abono se aplica; false si la cantidad no es válida
+     */
+    public boolean abonar(Integer cantidad) {
+        if (!esCantidadValida(cantidad)) {
+            return false;
+        }
+        saldo += cantidad;
+        return true;
+    }
+
+    /**
+     * Descuenta una cantidad válida del saldo; si supera el saldo disponible, lo deja en cero.
+     *
+     * @param cantidad cantidad que se desea cargar
+     * @return true si la cantidad es válida y se procesa; false si no es válida
+     */
+    public boolean cargar(Integer cantidad) {
+        if (!esCantidadValida(cantidad)) {
+            return false;
+        }
+        saldo = Math.max(0, saldo - cantidad);
+        return true;
+    }
+
+    /**
+     * Sobrecarga de cargar que descuenta la cantidad más una comisión, ambas mayores que cero.
+     *
+     * @param cantidad cantidad que se desea cargar
+     * @param comision comisión que se suma a la cantidad cargada
+     * @return true si ambas cantidades son válidas y se procesa; false si alguna no es válida
+     */
+    public boolean cargar(Integer cantidad, Integer comision) {
+        if (!esCantidadValida(cantidad) || !esCantidadValida(comision)) {
+            return false;
+        }
+        return cargar(cantidad + comision);
     }
 }
