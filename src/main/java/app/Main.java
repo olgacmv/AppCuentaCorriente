@@ -24,5 +24,22 @@ public class Main {
         CuentaCorriente cuenta3 = new CuentaCorriente("Ana Rojas", -10000);
         System.out.println("Cuenta 3 -> Titular: " + cuenta3.getTitular()
                 + " | Saldo: " + cuenta3.getSaldo());
+
+        // Caso 4: cambiar el titular con setTitular
+        System.out.println("--- Caso 4: cambiar el titular con setTitular ---");
+        System.out.println(cuenta2);
+        cuenta2.setTitular("María Soto");
+        System.out.println(cuenta2);
+
+        // Caso 5: asignar un saldo válido con setSaldo
+        System.out.println("--- Caso 5: asignar un saldo válido con setSaldo ---");
+        System.out.println(cuenta2);
+        cuenta2.setSaldo(75000);
+        System.out.println(cuenta2);
+
+        // Caso 6: asignar un saldo negativo con setSaldo -> queda en 0
+        System.out.println("--- Caso 6: asignar un saldo negativo con setSaldo ---");
+        cuenta2.setSaldo(-20000);
+        System.out.println(cuenta2);
     }
 }

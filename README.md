@@ -36,6 +36,9 @@ El código se separa en dos packages según su responsabilidad:
 | `titular` (String) | Nombre del dueño de la cuenta. **Obligatorio**. |
 | `saldo` (Integer) | Dinero disponible. **Opcional**: si no se indica o es negativo, parte en 0. |
 | Constructores | Dos constructores sobrecargados: solo con titular, o con titular y saldo inicial. |
+| Setters | Permiten actualizar el titular y el saldo aplicando las validaciones correspondientes. |
+| Validaciones reutilizables | Métodos privados validan el titular obligatorio y reemplazan saldos nulos o negativos por 0. |
+| `toString` | Devuelve una representación textual con el titular y el saldo de la cuenta. |
 
 ## Cómo ejecutar
 
@@ -55,11 +58,12 @@ java -cp target/classes app.Main
 ## Avance del proyecto
 
 - [x] **Etapa 1**: estructura del proyecto, atributos y constructores con validación
-- [ ] **Etapa 2**: métodos setters y `toString`
+- [x] **Etapa 2**: métodos setters, validaciones reutilizables y `toString`
 - [ ] **Etapa 3**: métodos `abonar` y `cargar`, y casos de prueba en `main`
 
 ## Autores
 
-**Gerson Osterlund,**
-**Olga Mendez**
+- **Olga Mendez**
+- **Gerson Osterlund**
+
 Técnico en Programación y Sistemas, Instituto Profesional San Sebastián
