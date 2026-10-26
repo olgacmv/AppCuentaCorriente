@@ -1,6 +1,5 @@
 package app;
 
-// Importamos nuestra propia clase desde el package "cuentas"
 import cuentas.CuentaCorriente;
 
 /**
@@ -8,8 +7,25 @@ import cuentas.CuentaCorriente;
  */
 public class Main {
 
+    /**
+     * Ejecuta los casos de prueba y luego inicia el menú interactivo del cajero.
+     *
+     * @param args argumentos de línea de comandos
+     */
     public static void main(String[] args) {
+        System.out.println("===== CASOS DE PRUEBA =====");
+        casosConstructores();
+        casosSetters();
+        casosOperaciones();
 
+        Cajero cajero = new Cajero();
+        cajero.iniciar();
+    }
+
+    /**
+     * Ejecuta los casos 1 a 3 para demostrar los constructores de la cuenta.
+     */
+    private static void casosConstructores() {
         // Caso 1: cuenta creada solo con titular (usa el constructor 1)
         CuentaCorriente cuenta1 = new CuentaCorriente("Olga Mendez");
         System.out.println("Cuenta 1 -> Titular: " + cuenta1.getTitular()
@@ -24,6 +40,13 @@ public class Main {
         CuentaCorriente cuenta3 = new CuentaCorriente("Ana Rojas", -10000);
         System.out.println("Cuenta 3 -> Titular: " + cuenta3.getTitular()
                 + " | Saldo: " + cuenta3.getSaldo());
+    }
+
+    /**
+     * Ejecuta los casos 4 a 6 para demostrar la actualización y validación de atributos.
+     */
+    private static void casosSetters() {
+        CuentaCorriente cuenta2 = new CuentaCorriente("Juan Pérez", 50000);
 
         // Caso 4: cambiar el titular con setTitular
         System.out.println("--- Caso 4: cambiar el titular con setTitular ---");
@@ -41,7 +64,12 @@ public class Main {
         System.out.println("--- Caso 6: asignar un saldo negativo con setSaldo ---");
         cuenta2.setSaldo(-20000);
         System.out.println(cuenta2);
+    }
 
+    /**
+     * Ejecuta los casos 7 a 12 para demostrar las operaciones del cajero.
+     */
+    private static void casosOperaciones() {
         CuentaCorriente cuenta4 = new CuentaCorriente("Pedro Lagos", 100000);
 
         // Caso 7: abonar una cantidad válida

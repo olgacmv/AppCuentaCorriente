@@ -19,7 +19,8 @@ AppCuentaCorriente
 ├── pom.xml                         → Configuración de Maven
 └── src/main/java
     ├── app
-    │   └── Main.java               → Clase principal: ejecuta los casos de uso
+    │   ├── Main.java               → Clase principal: ejecuta los casos de prueba
+    │   └── Cajero.java             → Gestiona el menú interactivo y las cuentas
     └── cuentas
         └── CuentaCorriente.java    → Clase que modela una cuenta corriente
 ```
@@ -27,7 +28,7 @@ AppCuentaCorriente
 El código se separa en dos packages según su responsabilidad:
 
 - **`cuentas`**: contiene la lógica del negocio, es decir, qué es una cuenta y qué puede hacer.
-- **`app`**: contiene el programa que utiliza las cuentas. Importa la clase `CuentaCorriente` desde el package `cuentas`.
+- **`app`**: contiene `Main`, que ejecuta los casos de prueba, y `Cajero`, que gestiona la interacción por consola. Ambas clases utilizan `CuentaCorriente` desde el package `cuentas`.
 
 ## Clase `CuentaCorriente`
 
@@ -62,7 +63,8 @@ java -cp target/classes app.Main
 
 - [x] **Etapa 1**: estructura del proyecto, atributos y constructores con validación
 - [x] **Etapa 2**: métodos setters, validaciones reutilizables y `toString`
-- [x] **Etapa 3**: métodos `abonar` y `cargar`, y casos de prueba en `main`
+- [x] **Etapa 3**: métodos abonar y cargar, y sobrecarga con comisión
+- [x] **Etapa 4**: menú interactivo del cajero con Scanner y ArrayList, y Main organizado en métodos
 
 ## Autores
 
