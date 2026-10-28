@@ -32,7 +32,18 @@ public class CuentaCorriente {
         this.saldo = validarSaldo(saldo);
     }
 
-    // ===== VALIDACIONES (métodos privados reutilizables) =====
+    // ===== VALIDACIONES (métodos reutilizables) =====
+
+    /**
+     * Comprueba si el titular es válido. Es estático para poder validar un titular
+     * antes de crear la cuenta.
+     *
+     * @param titular nombre del titular que se desea validar
+     * @return true si el titular no es nulo ni está en blanco
+     */
+    public static boolean esTitularValido(String titular) {
+        return titular != null && !titular.isBlank();
+    }
 
     /**
      * Verifica que el titular sea obligatorio y devuelve su valor.
@@ -42,7 +53,7 @@ public class CuentaCorriente {
      * @throws IllegalArgumentException si el titular es nulo o está en blanco
      */
     private String validarTitular(String titular) {
-        if (titular == null || titular.isBlank()) {
+        if (!esTitularValido(titular)) {
             throw new IllegalArgumentException("El titular es obligatorio");
         }
         return titular;

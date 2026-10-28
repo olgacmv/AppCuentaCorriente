@@ -60,17 +60,28 @@ public class Cajero {
      * Pide los datos de una cuenta nueva y la agrega a la lista si el titular es válido.
      */
     private void crearCuenta() {
-        String titular = leerTexto("Ingrese el titular: ");
+        String titular = leerTitular();
         Integer saldoInicial = leerSaldoInicial();
 
-        try {
-            CuentaCorriente cuenta = saldoInicial == null
-                    ? new CuentaCorriente(titular)
-                    : new CuentaCorriente(titular, saldoInicial);
-            cuentas.add(cuenta);
-            System.out.println("Cuenta creada: " + cuenta);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+        CuentaCorriente cuenta = saldoInicial == null
+                ? new CuentaCorriente(titular)
+                : new CuentaCorriente(titular, saldoInicial);
+        cuentas.add(cuenta);
+        System.out.println("Cuenta creada: " + cuenta);
+    }
+
+    /**
+     * Lee el titular y vuelve a solicitarlo hasta que no sea nulo ni esté en blanco.
+     *
+     * @return titular validado ingresado por el usuario
+     */
+    private String leerTitular() {
+        while (true) {
+            String titular = leerTexto("Ingrese el titular: ");
+            if (CuentaCorriente.esTitularValido(titular)) {
+                return titular;
+            }
+            System.out.println("El titular es obligatorio. Intente nuevamente.");
         }
     }
 
