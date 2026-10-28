@@ -17,6 +17,7 @@ public class Main {
         casosConstructores();
         casosSetters();
         casosOperaciones();
+        casosToString();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -116,5 +117,16 @@ public class Main {
         boolean cargaNegativa = cuenta4.cargar(-1000);
         System.out.println("Operación aplicada: " + cargaNegativa);
         System.out.println(cuenta4);
+    }
+
+    /**
+     * Ejecuta el caso 13 para mostrar la sobrescritura y la sobrecarga de toString.
+     */
+    private static void casosToString() {
+        System.out.println("--- Caso 13: toString sobrescrito y toString sobrecargado ---");
+        CuentaCorriente cuenta = new CuentaCorriente("Pedro Lagos", 39500);
+        System.out.println(cuenta.toString());
+        System.out.println(cuenta.toString("CLP"));
+        System.out.println(cuenta.toString(""));
     }
 }

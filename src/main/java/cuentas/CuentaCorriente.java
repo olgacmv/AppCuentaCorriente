@@ -113,7 +113,7 @@ public class CuentaCorriente {
         this.saldo = validarSaldo(saldo);
     }
 
-    // ===== MÉTODO toString =====
+    // ===== MÉTODOS toString (sobrescritura y sobrecarga) =====
 
     /**
      * Devuelve una representación textual de la cuenta.
@@ -123,6 +123,19 @@ public class CuentaCorriente {
     @Override
     public String toString() {
         return "CuentaCorriente{titular='" + titular + "', saldo=" + saldo + "}";
+    }
+
+    /**
+     * Sobrecarga de toString: tiene el mismo nombre que toString(), pero recibe
+     * un parámetro. A diferencia de toString(), que sobrescribe el método
+     * heredado de Object, esta versión permite indicar la moneda.
+     *
+     * @param moneda moneda que se muestra junto al saldo; si es nula o está en blanco, se usa CLP
+     * @return titular y saldo de la cuenta con la moneda indicada
+     */
+    public String toString(String moneda) {
+        String monedaUsada = moneda == null || moneda.isBlank() ? "CLP" : moneda;
+        return "Titular: " + titular + " | Saldo: $" + saldo + " " + monedaUsada;
     }
 
     // ===== OPERACIONES DEL CAJERO =====

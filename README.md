@@ -39,7 +39,7 @@ El código se separa en dos packages según su responsabilidad:
 | Constructores | Dos constructores sobrecargados: solo con titular, o con titular y saldo inicial. |
 | Setters | Permiten actualizar el titular y el saldo aplicando las validaciones correspondientes. |
 | Validaciones reutilizables | `esTitularValido` es público y estático; el cajero lo usa para validar el titular apenas se ingresa. Los métodos privados validan el titular obligatorio y reemplazan saldos nulos o negativos por 0. |
-| `toString` | Devuelve una representación textual con el titular y el saldo de la cuenta. |
+| `toString` | `toString()` sobrescrito devuelve una representación textual de la cuenta; `toString(String moneda)` sobrecargado muestra el titular, saldo y moneda. |
 | `abonar` | Suma una cantidad positiva al saldo. |
 | `cargar` | Descuenta una cantidad positiva; si supera el saldo, lo deja en 0. |
 | `cargar` con comisión | Sobrecarga que descuenta una cantidad positiva más una comisión positiva. |
