@@ -8,7 +8,7 @@ Software de un cajero automático que gestiona cuentas corrientes: permite crear
 
 | Herramienta | Versión |
 |---|---|
-| Java (JDK Eclipse Temurin) | 21 |
+| Java (JDK) | 21 o superior (probado con Eclipse Temurin 21 y JDK 27) |
 | Maven | Gestor de construcción del proyecto |
 | IntelliJ IDEA | IDE de desarrollo |
 
@@ -19,7 +19,7 @@ AppCuentaCorriente
 ├── pom.xml                         → Configuración de Maven
 └── src/main/java
     ├── app
-    │   ├── Main.java               → Clase principal: ejecuta los casos de prueba
+    │   ├── Main.java               → Clase principal: ejecuta los casos de prueba e inicia el cajero
     │   └── Cajero.java             → Gestiona el menú interactivo y las cuentas
     └── cuentas
         └── CuentaCorriente.java    → Clase que modela una cuenta corriente
@@ -49,7 +49,7 @@ El código se separa en dos packages según su responsabilidad:
 **Desde IntelliJ IDEA**
 
 1. Abrir la carpeta del proyecto (archivo `pom.xml` → *Open as Project*).
-2. Configurar el JDK 21 en *File > Project Structure > Project > SDK*.
+2. Configurar un JDK 21 o superior en *File > Project Structure > Project > SDK*.
 3. Abrir `src/main/java/app/Main.java` y ejecutar con el botón ▶ junto al método `main`.
 
 **Desde la terminal** (con Maven instalado)
@@ -66,9 +66,14 @@ java -cp target/classes app.Main
 - [x] **Etapa 3**: métodos abonar y cargar, y sobrecarga con comisión
 - [x] **Etapa 4**: menú interactivo del cajero con Scanner y ArrayList, y Main organizado en métodos
 
+**Ajustes finales**, detectados al revisar y probar el programa:
+
+- [x] **Validación inmediata del titular**: el cajero rechaza un titular vacío apenas se ingresa, antes de pedir el saldo (`esTitularValido`).
+- [x] **Sobrecarga de `toString`**: se agregó `toString(String moneda)` y se conservó `toString()` sobrescrito (caso de prueba 13).
+
 ## Autores
 
 - **Olga Mendez**
 - **Gerson Osterlund**
 
-Técnico en Programación y Sistemas, Instituto Profesional San Sebastián
+Técnico en Programación y Análisis de Sistemas, Instituto Profesional San Sebastián
