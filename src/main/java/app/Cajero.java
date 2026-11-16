@@ -37,6 +37,7 @@ public class Cajero {
             System.out.println("3. Abonar");
             System.out.println("4. Cargar");
             System.out.println("5. Cargar con comisión");
+            System.out.println("6. Ver últimos movimientos");
             System.out.println("0. Salir");
 
             int opcion = leerEntero("Seleccione una opción: ");
@@ -46,6 +47,7 @@ public class Cajero {
                 case 3 -> abonar();
                 case 4 -> cargar();
                 case 5 -> cargarConComision();
+                case 6 -> verMovimientos();
                 case 0 -> {
                     System.out.println("Gracias por utilizar el cajero automático. ¡Hasta pronto!");
                     scanner.close();
@@ -143,6 +145,18 @@ public class Cajero {
         int monto = leerEntero("Ingrese el monto a cargar: ");
         int comision = leerEntero("Ingrese la comisión: ");
         informarOperacion(cuenta, cuenta.cargar(monto, comision));
+    }
+
+    /**
+     * Selecciona una cuenta y muestra sus movimientos junto con un resumen.
+     */
+    private void verMovimientos() {
+        CuentaCorriente cuenta = seleccionarCuenta();
+        cuenta.imprimirMovimientos();
+        // Evita repetir "No hay movimientos registrados." cuando la cuenta está vacía.
+        if (cuenta.getCantidadMovimientos() > 0) {
+            cuenta.imprimirResumenMovimientos();
+        }
     }
 
     /**

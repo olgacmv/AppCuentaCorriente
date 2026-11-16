@@ -177,7 +177,7 @@ public class Main {
     }
 
     /**
-     * Ejecuta los casos 19 a 23 para demostrar el registro encapsulado de movimientos.
+     * Ejecuta los casos 19 a 24 para demostrar el registro encapsulado de movimientos.
      */
     private static void casosRegistroMovimientos() {
         // Caso 19: consultar los movimientos de una cuenta nueva
@@ -215,5 +215,9 @@ public class Main {
         System.out.println("Posición 0 de la copia: " + copiaMovimientos[0]);
         System.out.println("Registro original de la cuenta:");
         cuenta.imprimirMovimientos();
+
+        // Caso 24: resumir los movimientos registrados
+        System.out.println("--- Caso 24: resumir movimientos ---");
+        cuenta.imprimirResumenMovimientos();
     }
 }

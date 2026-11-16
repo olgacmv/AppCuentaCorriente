@@ -242,6 +242,42 @@ public class CuentaCorriente {
         }
     }
 
+    /**
+     * Imprime un resumen de los últimos movimientos, agrupados por tipo.
+     * instanceof permite saber de qué subclase es cada objeto guardado como Movimiento.
+     * El casting es necesario porque getComision() solo existe en Cargo, no en Movimiento.
+     */
+    public void imprimirResumenMovimientos() {
+        if (cantidadMovimientos == 0) {
+            System.out.println("No hay movimientos registrados.");
+            return;
+        }
+
+        int cantidadAbonos = 0;
+        int totalAbonado = 0;
+        int cantidadCargos = 0;
+        int totalCargado = 0;
+        int totalComisiones = 0;
+
+        for (Movimiento movimiento : getMovimientos()) {
+            if (movimiento instanceof Abono) {
+                cantidadAbonos++;
+                totalAbonado += movimiento.getMonto();
+            } else if (movimiento instanceof Cargo) {
+                cantidadCargos++;
+                totalCargado += movimiento.getMonto();
+                // Cargo tiene getComision(), pero Movimiento no; por eso se hace casting.
+                Cargo cargo = (Cargo) movimiento;
+                totalComisiones += cargo.getComision();
+            }
+        }
+
+        System.out.println("Resumen de los últimos " + cantidadMovimientos + " movimientos:");
+        System.out.println("Abonos: " + cantidadAbonos + " (total $" + totalAbonado + ")");
+        System.out.println("Cargos: " + cantidadCargos + " (total $" + totalCargado
+                + ", comisiones $" + totalComisiones + ")");
+    }
+
     // ===== OPERACIONES DEL CAJERO =====
 
     /**
