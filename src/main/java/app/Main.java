@@ -1,6 +1,11 @@
 package app;
 
+import cuentas.Abono;
+import cuentas.Cargo;
 import cuentas.CuentaCorriente;
+import cuentas.Movimiento;
+
+import java.time.LocalDate;
 
 /**
  * Clase principal del proyecto: aquí se ejecuta el programa.
@@ -18,6 +23,7 @@ public class Main {
         casosSetters();
         casosOperaciones();
         casosToString();
+        casosMovimientos();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -128,5 +134,44 @@ public class Main {
         System.out.println(cuenta.toString());
         System.out.println(cuenta.toString("CLP"));
         System.out.println(cuenta.toString(""));
+    }
+
+    /**
+     * Ejecuta los casos 14 a 18 para demostrar la jerarquía de movimientos.
+     */
+    private static void casosMovimientos() {
+        LocalDate fecha = LocalDate.of(2026, 11, 20);
+
+        // Caso 14: crear e imprimir un abono
+        System.out.println("--- Caso 14: crear un abono ---");
+        Abono abono = new Abono(fecha, 25000);
+        System.out.println(abono);
+
+        // Caso 15: crear e imprimir un cargo sin comisión
+        System.out.println("--- Caso 15: crear un cargo sin comisión ---");
+        Cargo cargoSinComision = new Cargo(fecha, 10000);
+        System.out.println(cargoSinComision);
+
+        // Caso 16: crear e imprimir un cargo con comisión
+        System.out.println("--- Caso 16: crear un cargo con comisión ---");
+        Cargo cargoConComision = new Cargo(fecha, 20000, 500);
+        System.out.println(cargoConComision);
+
+        // Caso 17: aplicar distintos movimientos mediante polimorfismo
+        System.out.println("--- Caso 17: aplicar movimientos mediante polimorfismo ---");
+        Movimiento[] movimientos = {abono, cargoSinComision, cargoConComision};
+        Integer saldo = 100000;
+        for (Movimiento movimiento : movimientos) {
+            saldo = movimiento.aplicarA(saldo);
+            System.out.println(movimiento + " | Saldo resultante: " + saldo);
+        }
+
+        // Caso 18: intentar crear un abono con monto inválido
+        System.out.println("--- Caso 18: crear un abono con monto inválido ---");
+        try {
+            new Abono(fecha, -5000);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
     }
 }
