@@ -24,6 +24,7 @@ public class Main {
         casosOperaciones();
         casosToString();
         casosMovimientos();
+        casosRegistroMovimientos();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -173,5 +174,46 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println("Error esperado: " + e.getMessage());
         }
+    }
+
+    /**
+     * Ejecuta los casos 19 a 23 para demostrar el registro encapsulado de movimientos.
+     */
+    private static void casosRegistroMovimientos() {
+        // Caso 19: consultar los movimientos de una cuenta nueva
+        System.out.println("--- Caso 19: consultar movimientos de una cuenta nueva ---");
+        CuentaCorriente cuenta = new CuentaCorriente("Olga Mendez", 100000);
+        cuenta.imprimirMovimientos();
+
+        // Caso 20: registrar abonos y cargos
+        System.out.println("--- Caso 20: registrar movimientos válidos ---");
+        cuenta.abonar(25000);
+        cuenta.cargar(10000);
+        cuenta.cargar(20000, 500);
+        System.out.println(cuenta);
+        cuenta.imprimirMovimientos();
+
+        // Caso 21: rechazar operaciones inválidas sin registrarlas
+        System.out.println("--- Caso 21: rechazar movimientos inválidos ---");
+        System.out.println("Abono aplicado: " + cuenta.abonar(-5000));
+        System.out.println("Carga aplicada: " + cuenta.cargar(0));
+        cuenta.imprimirMovimientos();
+
+        // Caso 22: conservar solamente los 10 últimos movimientos
+        System.out.println("--- Caso 22: conservar los 10 últimos movimientos ---");
+        for (int i = 1; i <= 9; i++) {
+            cuenta.abonar(i * 1000);
+        }
+        System.out.println("Cantidad de movimientos: " + cuenta.getCantidadMovimientos());
+        System.out.println("Saldo: " + cuenta.getSaldo());
+        cuenta.imprimirMovimientos();
+
+        // Caso 23: demostrar que getMovimientos devuelve una copia
+        System.out.println("--- Caso 23: proteger el registro mediante una copia ---");
+        Movimiento[] copiaMovimientos = cuenta.getMovimientos();
+        copiaMovimientos[0] = null;
+        System.out.println("Posición 0 de la copia: " + copiaMovimientos[0]);
+        System.out.println("Registro original de la cuenta:");
+        cuenta.imprimirMovimientos();
     }
 }
