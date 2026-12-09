@@ -4,6 +4,10 @@ import cuentas.Abono;
 import cuentas.Cargo;
 import cuentas.CuentaCorriente;
 import cuentas.Movimiento;
+import excepciones.DatoInvalidoException;
+import excepciones.ExcepcionNegocio;
+import excepciones.FechaInvalidaException;
+import excepciones.Validador;
 
 import java.time.LocalDate;
 
@@ -25,6 +29,7 @@ public class Main {
         casosToString();
         casosMovimientos();
         casosRegistroMovimientos();
+        casosLibreriaExcepciones();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -219,5 +224,75 @@ public class Main {
         // Caso 24: resumir los movimientos registrados
         System.out.println("--- Caso 24: resumir movimientos ---");
         cuenta.imprimirResumenMovimientos();
+    }
+
+    /**
+     * Ejecuta los casos 25 a 32 para demostrar la librería de excepciones.
+     */
+    private static void casosLibreriaExcepciones() {
+        // Caso 25: convertir un entero válido
+        System.out.println("--- Caso 25: convertir un entero válido ---");
+        System.out.println(Validador.parsearEntero("150", "monto"));
+
+        // Caso 26: rechazar un texto que no es un número entero
+        System.out.println("--- Caso 26: rechazar un entero inválido ---");
+        try {
+            Validador.parsearEntero("abc", "monto");
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+            System.out.println("Causa original: " + e.getCause().getClass().getSimpleName());
+        }
+
+        // Caso 27: rechazar un entero que no es positivo
+        System.out.println("--- Caso 27: rechazar un entero no positivo ---");
+        try {
+            Validador.parsearEnteroPositivo("-500", "monto");
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        // Caso 28: convertir una fecha válida
+        System.out.println("--- Caso 28: convertir una fecha válida ---");
+        LocalDate fecha = Validador.parsearFecha("05/12/2026");
+        System.out.println(Validador.formatearFecha(fecha));
+
+        // Caso 29: rechazar una fecha inexistente
+        System.out.println("--- Caso 29: rechazar una fecha inexistente ---");
+        try {
+            Validador.parsearFecha("31/02/2026");
+        } catch (FechaInvalidaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        // Caso 30: rechazar una fecha con formato incorrecto
+        System.out.println("--- Caso 30: rechazar un formato de fecha incorrecto ---");
+        try {
+            Validador.parsearFecha("2026-12-05");
+        } catch (FechaInvalidaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        // Caso 31: rechazar un texto obligatorio en blanco
+        System.out.println("--- Caso 31: rechazar un texto obligatorio en blanco ---");
+        try {
+            Validador.validarTextoObligatorio("   ", "titular");
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        // Caso 32: la jerarquía permite capturar distintos errores con su superclase.
+        System.out.println("--- Caso 32: capturar excepciones con la superclase ---");
+        try {
+            Validador.parsearEntero("abc", "monto");
+        } catch (ExcepcionNegocio e) {
+            System.out.println("Capturada como ExcepcionNegocio: "
+                    + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+        try {
+            Validador.parsearFecha("31/02/2026");
+        } catch (ExcepcionNegocio e) {
+            System.out.println("Capturada como ExcepcionNegocio: "
+                    + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
     }
 }
