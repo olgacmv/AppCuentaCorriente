@@ -2,7 +2,7 @@
 
 Software de un cajero automático que gestiona cuentas corrientes: permite crear cuentas, consultar sus datos, abonar dinero y realizar cargos respetando reglas de validación sobre el saldo, y registra los 10 últimos movimientos de cada cuenta.
 
-> Proyecto académico desarrollado para las **Evaluaciones Sumativas 1 y 2** del ramo **Programación Orientada a Objetos (IF103)**, Instituto Profesional San Sebastián.
+> Proyecto académico desarrollado para las **Evaluaciones Sumativas 1, 2 y 3** del ramo **Programación Orientada a Objetos (IF103)**, Instituto Profesional San Sebastián.
 
 ## Tecnologías
 
@@ -20,19 +20,29 @@ AppCuentaCorriente
 └── src/main/java
     ├── app
     │   ├── Main.java               → Clase principal: ejecuta los casos de prueba e inicia el cajero
-    │   └── Cajero.java             → Gestiona el menú interactivo y las cuentas
-    └── cuentas
-        ├── CuentaCorriente.java    → Clase que modela una cuenta corriente y su registro de movimientos
-        ├── Transaccion.java        → Interfaz: contrato que toda transacción debe cumplir
-        ├── Movimiento.java         → Clase abstracta: datos comunes de un movimiento (tipo, fecha, monto)
-        ├── Abono.java              → Subclase de Movimiento: suma el monto al saldo
-        └── Cargo.java              → Subclase de Movimiento: descuenta el monto más una comisión
+    │   ├── Cajero.java             → Gestiona el menú interactivo y las cuentas
+    │   └── DemostracionErrores.java → Demostraciones de errores lógicos, sintácticos, captura genérica frente a específica y niveles de excepciones
+    ├── cuentas
+    │   ├── CuentaCorriente.java    → Clase que modela una cuenta corriente y su registro de movimientos
+    │   ├── Transaccion.java        → Interfaz: contrato que toda transacción debe cumplir
+    │   ├── Movimiento.java         → Clase abstracta: datos comunes de un movimiento (tipo, fecha, monto)
+    │   ├── Abono.java              → Subclase de Movimiento: suma el monto al saldo
+    │   ├── Cargo.java              → Subclase de Movimiento: descuenta el monto más una comisión
+    │   ├── SaldoInsuficienteException.java → Excepción de negocio: el cargo supera el saldo
+    │   └── CuentaNoEncontradaException.java → Excepción de negocio: la cuenta no existe
+    └── excepciones
+        ├── ExcepcionNegocio.java   → Clase abstracta base de las excepciones
+        ├── DatoInvalidoException.java → Dato ingresado no válido
+        ├── FechaInvalidaException.java → Fecha inexistente o con formato incorrecto
+        ├── Validador.java          → Métodos reutilizables para validar textos, números y fechas
+        └── package-info.java       → Documentación de la librería
 ```
 
-El código se separa en dos packages según su responsabilidad:
+El código se separa en packages según su responsabilidad:
 
 - **`cuentas`**: contiene la lógica del negocio, es decir, qué es una cuenta y qué puede hacer. Incluye la jerarquía de movimientos (interfaz, clase abstracta y subclases).
 - **`app`**: contiene `Main`, que ejecuta los casos de prueba, y `Cajero`, que gestiona la interacción por consola. Ambas clases utilizan `CuentaCorriente` desde el package `cuentas`.
+- **`excepciones`**: librería reutilizable de excepciones y validaciones; no depende de `cuentas` ni de `app`, por lo que puede copiarse a otro proyecto.
 
 ## Jerarquía de movimientos
 
@@ -50,23 +60,49 @@ El código se separa en dos packages según su responsabilidad:
 | `Transaccion` | Interfaz | Define el método `aplicarA(saldo)`, que toda transacción debe implementar. |
 | `Movimiento` | Clase abstracta | Guarda los datos comunes (tipo `ABONO`/`CARGO`, fecha y monto), los valida en su constructor `protected` y no permite modificarlos (atributos `private final`, sin setters). |
 | `Abono` | Subclase | Llama a `super(...)` y su `aplicarA` suma el monto al saldo. |
-| `Cargo` | Subclase | Agrega el atributo `comision`; usa `this(...)` y `super(...)`; su `aplicarA` resta monto y comisión sin dejar el saldo negativo. |
+| `Cargo` | Subclase | Agrega el atributo `comision`; usa `this(...)` y `super(...)`; su `aplicarA` rechaza el cargo si el saldo no cubre el monto y la comisión. |
+
+## Manejo de excepciones
+
+Jerarquía de excepciones:
+
+```
+RuntimeException
+└── ExcepcionNegocio (abstracta)
+    ├── DatoInvalidoException
+    ├── FechaInvalidaException
+    ├── SaldoInsuficienteException
+    └── CuentaNoEncontradaException
+```
+
+| Nivel | Excepciones | Ejemplo |
+|---|---|---|
+| Sistema | `NullPointerException`, `ArithmeticException`, `ArrayIndexOutOfBoundsException` | Referencia nula, división por cero o índice fuera del arreglo. |
+| Aplicación | `DatoInvalidoException`, `FechaInvalidaException` | Dato ingresado inválido o fecha inexistente/con formato incorrecto. |
+| Negocio | `SaldoInsuficienteException`, `CuentaNoEncontradaException` | Cargo superior al saldo o número de cuenta inexistente. |
+
+Las excepciones personalizadas son no verificadas porque extienden `RuntimeException`; el compilador no obliga a capturarlas ni declararlas. `DatoInvalidoException` conserva la causa original, como `NumberFormatException` al convertir un texto no numérico.
+
+Las fechas se validan en modo estricto con el formato `DD/MM/YYYY`, por lo que una fecha inexistente como `31/02/2026` se rechaza.
+
+El cajero usa `try/catch` con capturas específicas y `finally` para mostrar el saldo; no usa `catch (Exception e)`. La captura genérica solo aparece en `DemostracionErrores` con fines demostrativos.
 
 ## Clase `CuentaCorriente`
 
 | Elemento | Descripción |
 |---|---|
 | `titular` (String) | Nombre del dueño de la cuenta. **Obligatorio**. |
-| `saldo` (Integer) | Dinero disponible. **Opcional**: si no se indica o es negativo, parte en 0. |
+| `saldo` (Integer) | Opcional: si no se indica, parte en 0. Un saldo negativo lanza `DatoInvalidoException`. |
 | Constructores | Dos constructores sobrecargados: solo con titular, o con titular y saldo inicial. |
 | Setters | Permiten actualizar el titular y el saldo aplicando las validaciones correspondientes. |
-| Validaciones reutilizables | `esTitularValido` es público y estático; el cajero lo usa para validar el titular apenas se ingresa. Los métodos privados validan el titular obligatorio y reemplazan saldos nulos o negativos por 0. |
+| Validaciones reutilizables | `esTitularValido` es público y estático. El titular es obligatorio; un saldo nulo se convierte en 0 y uno negativo lanza `DatoInvalidoException`. |
 | `toString` | `toString()` sobrescrito devuelve una representación textual de la cuenta; `toString(String moneda)` sobrecargado muestra el titular, saldo y moneda. |
-| `abonar` | Suma una cantidad positiva al saldo y registra un `Abono`. |
-| `cargar` | Descuenta una cantidad positiva; si supera el saldo, lo deja en 0. Registra un `Cargo`. |
-| `cargar` con comisión | Sobrecarga que descuenta una cantidad positiva más una comisión positiva. Registra un único `Cargo` con su comisión. |
+| `abonar` | Suma una cantidad positiva al saldo y registra un `Abono`. Acepta una fecha opcional. Un monto inválido lanza `DatoInvalidoException`. |
+| `cargar` | Descuenta una cantidad positiva y registra un `Cargo`. Si el cargo supera el saldo, lanza `SaldoInsuficienteException` y el saldo no cambia. |
+| `cargar` con comisión | Sobrecarga que descuenta una cantidad positiva más una comisión positiva. Registra un único `Cargo` con su comisión. Si monto más comisión supera el saldo, lanza `SaldoInsuficienteException`. |
 | Registro de movimientos | Array privado `Movimiento[]` de largo fijo (`MAX_MOVIMIENTOS = 10`). Al llenarse, descarta el más antiguo y conserva los 10 últimos. Solo cambia a través de `abonar` y `cargar`. |
 | `getMovimientos` | Devuelve una copia del registro, para que no pueda modificarse desde fuera. |
+| `getMovimiento(numero)` | Devuelve un movimiento contado desde 1; fuera de rango lanza `DatoInvalidoException`. |
 | `imprimirMovimientos` | Muestra los movimientos registrados, del más antiguo al más reciente. |
 | `imprimirResumenMovimientos` | Cuenta y totaliza abonos y cargos usando `instanceof`, y suma las comisiones mediante casting a `Cargo`. |
 
@@ -82,6 +118,7 @@ El código se separa en dos packages según su responsabilidad:
 | Polimorfismo | `aplicarA` se comporta distinto en `Abono` y `Cargo`; `CuentaCorriente` lo invoca sobre cualquier `Movimiento` (`aplicarYRegistrar`). |
 | Tipos de instancia y casting | `instanceof` clasifica cada movimiento; el casting a `Cargo` permite leer su comisión. |
 | Interfaces | `Transaccion` define el contrato común de las transacciones. |
+| Excepciones personalizadas | Jerarquía `ExcepcionNegocio`, `throw` en las validaciones, `try/catch/finally` en el cajero. |
 
 ## Cómo ejecutar
 
@@ -119,6 +156,15 @@ La versión entregada en la Evaluación 1 quedó marcada con la etiqueta de Git 
 - [x] **Etapa 1**: interfaz `Transaccion`, clase abstracta `Movimiento` y subclases `Abono` y `Cargo` (casos 14 a 18)
 - [x] **Etapa 2**: registro de los 10 últimos movimientos en `CuentaCorriente`; `abonar` y `cargar` registran cada operación (casos 19 a 23)
 - [x] **Etapa 3**: resumen por tipo de movimiento con `instanceof` y casting, y opción 6 "Ver últimos movimientos" en el cajero (caso 24)
+
+### Evaluación 3
+
+La versión entregada en la Evaluación 2 quedó marcada con la etiqueta de Git `eva2`.
+
+- [x] Etapa 1: librería reutilizable `excepciones` (`ExcepcionNegocio`, `DatoInvalidoException`, `FechaInvalidaException` y `Validador`) (casos 25 a 32)
+- [x] Etapa 2: excepciones de negocio en cuentas; `abonar` y `cargar` lanzan excepciones en lugar de ajustar el saldo (casos 33 a 37)
+- [x] Etapa 3: cajero con `try/catch/finally`, lectura segura de números y fechas, y `CuentaNoEncontradaException` (caso 38)
+- [x] Etapa 4: demostraciones de errores lógicos, sintácticos, captura genérica frente a específica y niveles de excepciones (casos 39 a 42)
 
 ## Autores
 
