@@ -94,7 +94,7 @@ public class Cajero {
     }
 
     /**
-     * Lee y valida el titular, volviendo a solicitarlo si está vacío.
+     * Lee y valida el titular, volviendo a solicitarlo si está vacío o contiene caracteres no permitidos.
      *
      * @return titular validado ingresado por el usuario
      */
@@ -102,7 +102,7 @@ public class Cajero {
         while (true) {
             String titular = leerTexto("Ingrese el titular: ");
             try {
-                return Validador.validarTextoObligatorio(titular, "titular");
+                return Validador.validarSoloLetras(titular, "titular");
             } catch (DatoInvalidoException e) {
                 System.out.println("Error: " + e.getMessage());
             }
@@ -130,7 +130,7 @@ public class Cajero {
         CuentaCorriente cuenta = seleccionarCuenta();
         try {
             int monto = leerEnteroPositivo("Ingrese el monto a abonar: ", "monto");
-            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ");
+            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ", cuenta);
             cuenta.abonar(monto, fecha);
             System.out.println("Operación realizada");
             System.out.println(cuenta);
@@ -138,6 +138,8 @@ public class Cajero {
             System.out.println("Operación rechazada por regla de negocio: " + e.getMessage());
         } catch (DatoInvalidoException e) {
             System.out.println("Operación rechazada por dato inválido: " + e.getMessage());
+        } catch (FechaInvalidaException e) {
+            System.out.println("Operación rechazada por fecha inválida: " + e.getMessage());
         } finally {
             System.out.println("Saldo actual de " + cuenta.getTitular() + ": $" + cuenta.getSaldo());
         }
@@ -149,9 +151,15 @@ public class Cajero {
      */
     private void cargar() {
         CuentaCorriente cuenta = seleccionarCuenta();
+        if (cuenta.getSaldo() == 0) {
+            System.out.println("La cuenta de " + cuenta.getTitular()
+                    + " no tiene saldo disponible para cargos.");
+            return;
+        }
         try {
             int monto = leerEnteroPositivo("Ingrese el monto a cargar: ", "monto");
-            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ");
+            cuenta.validarSaldoSuficiente(monto, 0);
+            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ", cuenta);
             cuenta.cargar(monto, fecha);
             System.out.println("Operación realizada");
             System.out.println(cuenta);
@@ -159,6 +167,8 @@ public class Cajero {
             System.out.println("Operación rechazada por regla de negocio: " + e.getMessage());
         } catch (DatoInvalidoException e) {
             System.out.println("Operación rechazada por dato inválido: " + e.getMessage());
+        } catch (FechaInvalidaException e) {
+            System.out.println("Operación rechazada por fecha inválida: " + e.getMessage());
         } finally {
             System.out.println("Saldo actual de " + cuenta.getTitular() + ": $" + cuenta.getSaldo());
         }
@@ -170,10 +180,16 @@ public class Cajero {
      */
     private void cargarConComision() {
         CuentaCorriente cuenta = seleccionarCuenta();
+        if (cuenta.getSaldo() == 0) {
+            System.out.println("La cuenta de " + cuenta.getTitular()
+                    + " no tiene saldo disponible para cargos.");
+            return;
+        }
         try {
             int monto = leerEnteroPositivo("Ingrese el monto a cargar: ", "monto");
             int comision = leerEnteroPositivo("Ingrese la comisión: ", "comisión");
-            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ");
+            cuenta.validarSaldoSuficiente(monto, comision);
+            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ", cuenta);
             cuenta.cargar(monto, comision, fecha);
             System.out.println("Operación realizada");
             System.out.println(cuenta);
@@ -181,6 +197,8 @@ public class Cajero {
             System.out.println("Operación rechazada por regla de negocio: " + e.getMessage());
         } catch (DatoInvalidoException e) {
             System.out.println("Operación rechazada por dato inválido: " + e.getMessage());
+        } catch (FechaInvalidaException e) {
+            System.out.println("Operación rechazada por fecha inválida: " + e.getMessage());
         } finally {
             System.out.println("Saldo actual de " + cuenta.getTitular() + ": $" + cuenta.getSaldo());
         }
@@ -284,19 +302,19 @@ public class Cajero {
     }
 
     /**
-     * Lee una fecha y utiliza la fecha actual si la entrada está en blanco.
+     * Lee una fecha y valida que cumpla las reglas de la cuenta; si está en blanco usa la fecha actual.
      *
      * @param mensaje mensaje que acompaña la solicitud
+     * @param cuenta cuenta para la que se validará la fecha del movimiento
      * @return fecha ingresada o la fecha actual
      */
-    private LocalDate leerFecha(String mensaje) {
+    private LocalDate leerFecha(String mensaje, CuentaCorriente cuenta) {
         while (true) {
             String texto = leerTexto(mensaje);
-            if (texto.isBlank()) {
-                return LocalDate.now();
-            }
             try {
-                return Validador.parsearFecha(texto);
+                LocalDate fecha = texto.isBlank() ? LocalDate.now() : Validador.parsearFecha(texto);
+                cuenta.validarFechaMovimiento(fecha);
+                return fecha;
             } catch (FechaInvalidaException e) {
                 System.out.println("Error: " + e.getMessage());
             }

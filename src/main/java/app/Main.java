@@ -35,6 +35,7 @@ public class Main {
         casosExcepcionesCuenta();
         casosCuentaNoEncontrada();
         casosDemostraciones();
+        casosPruebasDeUsuario();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -341,7 +342,7 @@ public class Main {
 
         // Caso 34: permitir una carga que consume exactamente todo el saldo.
         System.out.println("--- Caso 34: cargar exactamente el saldo disponible ---");
-        cuenta.cargar(10000);
+        cuenta.cargar(10000, Validador.parsearFecha("01/12/2026"));
         System.out.println(cuenta);
 
         // Caso 35: registrar un abono con una fecha explícita.
@@ -398,5 +399,51 @@ public class Main {
 
         System.out.println("--- Caso 42: orden de ejecución de try/catch/finally ---");
         DemostracionErrores.demostrarOrdenTryCatchFinally();
+    }
+
+    /**
+     * Ejecuta los casos 43 a 46 con entradas típicas de las pruebas de usuario.
+     */
+    private static void casosPruebasDeUsuario() {
+        System.out.println("--- Caso 43: validar titular con letras y espacios ---");
+        try {
+            new CuentaCorriente("1");
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        try {
+            new CuentaCorriente("Ana2");
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        CuentaCorriente cuentaValida = new CuentaCorriente("María José Núñez", 1000);
+        System.out.println(cuentaValida);
+
+        System.out.println("--- Caso 44: rechazar un movimiento anterior al último ---");
+        CuentaCorriente cuenta = new CuentaCorriente("Luis Vera", 50000);
+        cuenta.abonar(1000, Validador.parsearFecha("05/12/2026"));
+        try {
+            cuenta.abonar(1000, Validador.parsearFecha("01/12/2026"));
+        } catch (FechaInvalidaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        System.out.println(cuenta);
+        cuenta.imprimirMovimientos();
+
+        System.out.println("--- Caso 45: rechazar un movimiento con fecha futura ---");
+        try {
+            cuenta.abonar(1000, LocalDate.now().plusDays(1));
+        } catch (FechaInvalidaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        System.out.println("--- Caso 46: validar saldo suficiente antes del cargo ---");
+        try {
+            cuenta.validarSaldoSuficiente(60000, 0);
+        } catch (SaldoInsuficienteException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        cuenta.validarSaldoSuficiente(40000, 500);
+        System.out.println("El saldo alcanza para cargar 40500");
     }
 }

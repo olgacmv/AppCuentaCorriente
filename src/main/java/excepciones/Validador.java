@@ -42,6 +42,43 @@ public final class Validador {
     }
 
     /**
+     * Comprueba que el texto contenga únicamente letras y espacios.
+     * Acepta letras acentuadas y la ñ.
+     *
+     * @param texto texto que se comprobará
+     * @return true si contiene solo letras y espacios; false si es nulo o contiene otro carácter
+     */
+    public static boolean contieneSoloLetrasYEspacios(String texto) {
+        if (texto == null) {
+            return false;
+        }
+        for (int i = 0; i < texto.length(); i++) {
+            char caracter = texto.charAt(i);
+            if (!Character.isLetter(caracter) && caracter != ' ') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Valida que el texto obligatorio contenga únicamente letras y espacios.
+     *
+     * @param texto texto que se validará
+     * @param campo nombre del campo para el mensaje de error
+     * @return texto sin espacios en los extremos
+     * @throws DatoInvalidoException si el texto está vacío o contiene caracteres que no son letras ni espacios
+     */
+    public static String validarSoloLetras(String texto, String campo) {
+        String textoValidado = validarTextoObligatorio(texto, campo);
+        if (!contieneSoloLetrasYEspacios(textoValidado)) {
+            throw new DatoInvalidoException("El campo " + campo
+                    + " solo puede contener letras y espacios. Se ingresó: '" + texto + "'");
+        }
+        return textoValidado;
+    }
+
+    /**
      * Valida y convierte un texto a un número entero.
      *
      * @param texto texto que se convertirá

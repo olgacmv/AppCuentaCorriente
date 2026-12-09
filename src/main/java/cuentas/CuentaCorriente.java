@@ -1,6 +1,7 @@
 package cuentas;
 
 import excepciones.DatoInvalidoException;
+import excepciones.FechaInvalidaException;
 import excepciones.Validador;
 
 import java.time.LocalDate;
@@ -43,7 +44,7 @@ public class CuentaCorriente {
      * Constructor 1: solo con titular.
      * Como el saldo es opcional, la cuenta parte con saldo 0.
      *
-     * @throws DatoInvalidoException si el titular es nulo o está en blanco
+     * @throws DatoInvalidoException si el titular es inválido
      */
     public CuentaCorriente(String titular) {
         this(titular, 0); // Reutiliza el constructor 2, enviando saldo 0
@@ -53,7 +54,7 @@ public class CuentaCorriente {
      * Constructor 2: con titular y saldo inicial.
      * Valida que el titular exista y que el saldo no sea negativo.
      *
-     * @throws DatoInvalidoException si el titular es nulo o está en blanco, o el saldo es negativo
+     * @throws DatoInvalidoException si el titular es inválido o el saldo es negativo
      */
     public CuentaCorriente(String titular, Integer saldo) {
         this.titular = validarTitular(titular);
@@ -69,10 +70,11 @@ public class CuentaCorriente {
      * antes de crear la cuenta.
      *
      * @param titular nombre del titular que se desea validar
-     * @return true si el titular no es nulo ni está en blanco
+     * @return true si el titular no es nulo, no está en blanco y contiene solo letras y espacios
      */
     public static boolean esTitularValido(String titular) {
-        return titular != null && !titular.isBlank();
+        return titular != null && !titular.isBlank()
+                && Validador.contieneSoloLetrasYEspacios(titular.trim());
     }
 
     /**
@@ -80,10 +82,10 @@ public class CuentaCorriente {
      *
      * @param titular nombre del titular que se desea validar
      * @return el titular validado
-     * @throws DatoInvalidoException si el titular es nulo o está en blanco
+     * @throws DatoInvalidoException si el titular es nulo, está en blanco o contiene caracteres no permitidos
      */
     private String validarTitular(String titular) {
-        return Validador.validarTextoObligatorio(titular, "titular");
+        return Validador.validarSoloLetras(titular, "titular");
     }
 
     /**
@@ -167,7 +169,7 @@ public class CuentaCorriente {
      * Actualiza el titular de la cuenta después de validarlo.
      *
      * @param titular nuevo titular de la cuenta
-     * @throws DatoInvalidoException si el titular es nulo o está en blanco
+     * @throws DatoInvalidoException si el titular es nulo, está en blanco o contiene caracteres no permitidos
      */
     public void setTitular(String titular) {
         this.titular = validarTitular(titular);
@@ -252,6 +254,49 @@ public class CuentaCorriente {
     }
 
     /**
+     * Valida que la fecha del movimiento no sea futura ni anterior al último
+     * movimiento, para mantener el registro en orden cronológico. Es público
+     * para que el cajero pueda validar la fecha apenas se ingresa.
+     *
+     * @param fecha fecha que se desea validar
+     * @throws FechaInvalidaException si la fecha es nula, futura o anterior al último movimiento
+     */
+    public void validarFechaMovimiento(LocalDate fecha) {
+        if (fecha == null) {
+            throw new FechaInvalidaException("La fecha del movimiento es obligatoria.");
+        }
+        if (fecha.isAfter(LocalDate.now())) {
+            throw new FechaInvalidaException("La fecha " + Validador.formatearFecha(fecha)
+                    + " es futura. No se pueden registrar movimientos con fecha posterior a hoy.");
+        }
+        if (cantidadMovimientos > 0) {
+            LocalDate fechaUltimo = movimientos[cantidadMovimientos - 1].getFecha();
+            if (fecha.isBefore(fechaUltimo)) {
+                throw new FechaInvalidaException("La fecha " + Validador.formatearFecha(fecha)
+                        + " es anterior al último movimiento de la cuenta ("
+                        + Validador.formatearFecha(fechaUltimo) + "). Los movimientos se registran en orden.");
+            }
+        }
+    }
+
+    /**
+     * Comprueba si el saldo alcanza para cubrir un cargo y su comisión.
+     * Esta validación permite avisar al usuario antes de solicitar más datos;
+     * {@code Cargo.aplicarA} conserva la comprobación como respaldo final.
+     *
+     * @param monto monto del cargo
+     * @param comision comisión del cargo
+     * @throws SaldoInsuficienteException si el total supera el saldo disponible
+     */
+    public void validarSaldoSuficiente(int monto, int comision) {
+        long total = (long) monto + comision;
+        if (total > saldo) {
+            throw new SaldoInsuficienteException("Saldo insuficiente: se intentó cargar $"
+                    + total + " y el saldo disponible es $" + saldo + ".");
+        }
+    }
+
+    /**
      * Imprime los movimientos registrados de la cuenta.
      * Si no hay movimientos, informa que el registro está vacío.
      */
@@ -311,9 +356,10 @@ public class CuentaCorriente {
      * @param cantidad cantidad que se desea abonar
      * @param fecha fecha del movimiento
      * @throws DatoInvalidoException si la cantidad no es mayor que cero
-     * @throws excepciones.FechaInvalidaException si la fecha es nula
+     * @throws FechaInvalidaException si la fecha es nula, futura o anterior al último movimiento
      */
     public void abonar(Integer cantidad, LocalDate fecha) {
+        validarFechaMovimiento(fecha);
         Validador.validarPositivo(cantidad, "monto");
         aplicarYRegistrar(new Abono(fecha, cantidad));
     }
@@ -334,10 +380,11 @@ public class CuentaCorriente {
      * @param cantidad cantidad que se desea cargar
      * @param fecha fecha del movimiento
      * @throws DatoInvalidoException si la cantidad no es mayor que cero
-     * @throws excepciones.FechaInvalidaException si la fecha es nula
+     * @throws FechaInvalidaException si la fecha es nula, futura o anterior al último movimiento
      * @throws SaldoInsuficienteException si la cantidad supera el saldo disponible
      */
     public void cargar(Integer cantidad, LocalDate fecha) {
+        validarFechaMovimiento(fecha);
         Validador.validarPositivo(cantidad, "monto");
         aplicarYRegistrar(new Cargo(fecha, cantidad));
     }
@@ -360,10 +407,11 @@ public class CuentaCorriente {
      * @param comision comisión que se suma a la cantidad cargada
      * @param fecha fecha del movimiento
      * @throws DatoInvalidoException si la cantidad o la comisión no son mayores que cero
-     * @throws excepciones.FechaInvalidaException si la fecha es nula
+     * @throws FechaInvalidaException si la fecha es nula, futura o anterior al último movimiento
      * @throws SaldoInsuficienteException si el total supera el saldo disponible
      */
     public void cargar(Integer cantidad, Integer comision, LocalDate fecha) {
+        validarFechaMovimiento(fecha);
         Validador.validarPositivo(cantidad, "monto");
         Validador.validarPositivo(comision, "comisión");
         aplicarYRegistrar(new Cargo(fecha, cantidad, comision));
