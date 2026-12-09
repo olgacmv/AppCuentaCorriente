@@ -34,6 +34,7 @@ public class Main {
         casosLibreriaExcepciones();
         casosExcepcionesCuenta();
         casosCuentaNoEncontrada();
+        casosDemostraciones();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -380,5 +381,22 @@ public class Main {
         } catch (CuentaNoEncontradaException e) {
             System.out.println("Error esperado: " + e.getMessage());
         }
+    }
+
+    /**
+     * Ejecuta los casos 39 a 42 sobre errores y manejo de excepciones.
+     */
+    private static void casosDemostraciones() {
+        System.out.println("--- Caso 39: errores lógicos ---");
+        DemostracionErrores.demostrarErroresLogicos();
+
+        System.out.println("--- Caso 40: captura genérica frente a específica ---");
+        DemostracionErrores.compararCapturaGenericaYEspecifica();
+
+        System.out.println("--- Caso 41: niveles de excepciones ---");
+        DemostracionErrores.demostrarNivelesDeExcepciones();
+
+        System.out.println("--- Caso 42: orden de ejecución de try/catch/finally ---");
+        DemostracionErrores.demostrarOrdenTryCatchFinally();
     }
 }
