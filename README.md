@@ -87,11 +87,13 @@ Las fechas se validan en modo estricto con el formato `DD/MM/YYYY`, por lo que u
 
 El cajero usa `try/catch` con capturas específicas y `finally` para mostrar el saldo; no usa `catch (Exception e)`. La captura genérica solo aparece en `DemostracionErrores` con fines demostrativos.
 
+El cajero valida cada dato apenas se ingresa: el titular solo acepta letras y espacios, la fecha no puede ser futura ni anterior al último movimiento, y en los cargos se avisa de inmediato si la cuenta no tiene saldo o si el monto no alcanza.
+
 ## Clase `CuentaCorriente`
 
 | Elemento | Descripción |
 |---|---|
-| `titular` (String) | Nombre del dueño de la cuenta. **Obligatorio**. |
+| `titular` (String) | Nombre del dueño de la cuenta. Obligatorio; solo letras y espacios. |
 | `saldo` (Integer) | Opcional: si no se indica, parte en 0. Un saldo negativo lanza `DatoInvalidoException`. |
 | Constructores | Dos constructores sobrecargados: solo con titular, o con titular y saldo inicial. |
 | Setters | Permiten actualizar el titular y el saldo aplicando las validaciones correspondientes. |
@@ -103,6 +105,8 @@ El cajero usa `try/catch` con capturas específicas y `finally` para mostrar el 
 | Registro de movimientos | Array privado `Movimiento[]` de largo fijo (`MAX_MOVIMIENTOS = 10`). Al llenarse, descarta el más antiguo y conserva los 10 últimos. Solo cambia a través de `abonar` y `cargar`. |
 | `getMovimientos` | Devuelve una copia del registro, para que no pueda modificarse desde fuera. |
 | `getMovimiento(numero)` | Devuelve un movimiento contado desde 1; fuera de rango lanza `DatoInvalidoException`. |
+| `validarFechaMovimiento` | Rechaza fechas futuras y anteriores al último movimiento, para que el registro quede en orden cronológico. Lanza `FechaInvalidaException`. |
+| `validarSaldoSuficiente` | Permite al cajero avisar antes de pedir más datos si el saldo no alcanza. `Cargo.aplicarA` mantiene la validación como respaldo. |
 | `imprimirMovimientos` | Muestra los movimientos registrados, del más antiguo al más reciente. |
 | `imprimirResumenMovimientos` | Cuenta y totaliza abonos y cargos usando `instanceof`, y suma las comisiones mediante casting a `Cargo`. |
 
@@ -161,10 +165,16 @@ La versión entregada en la Evaluación 1 quedó marcada con la etiqueta de Git 
 
 La versión entregada en la Evaluación 2 quedó marcada con la etiqueta de Git `eva2`.
 
-- [x] Etapa 1: librería reutilizable `excepciones` (`ExcepcionNegocio`, `DatoInvalidoException`, `FechaInvalidaException` y `Validador`) (casos 25 a 32)
-- [x] Etapa 2: excepciones de negocio en cuentas; `abonar` y `cargar` lanzan excepciones en lugar de ajustar el saldo (casos 33 a 37)
-- [x] Etapa 3: cajero con `try/catch/finally`, lectura segura de números y fechas, y `CuentaNoEncontradaException` (caso 38)
-- [x] Etapa 4: demostraciones de errores lógicos, sintácticos, captura genérica frente a específica y niveles de excepciones (casos 39 a 42)
+- [x] **Etapa 1**: librería reutilizable `excepciones` (`ExcepcionNegocio`, `DatoInvalidoException`, `FechaInvalidaException` y `Validador`) (casos 25 a 32)
+- [x] **Etapa 2**: excepciones de negocio en cuentas; `abonar` y `cargar` lanzan excepciones en lugar de ajustar el saldo (casos 33 a 37)
+- [x] **Etapa 3**: cajero con `try/catch/finally`, lectura segura de números y fechas, y `CuentaNoEncontradaException` (caso 38)
+- [x] **Etapa 4**: demostraciones de errores lógicos, sintácticos, captura genérica frente a específica y niveles de excepciones (casos 39 a 42)
+
+**Ajustes por pruebas de usuario**, detectados al probar el cajero manualmente:
+
+- [x] **Titular**: solo letras y espacios (`validarSoloLetras` en la librería).
+- [x] **Fechas**: no se aceptan fechas futuras ni anteriores al último movimiento.
+- [x] **Saldo**: en los cargos se avisa antes de pedir más datos si el saldo no alcanza (casos 43 a 46).
 
 ## Autores
 
