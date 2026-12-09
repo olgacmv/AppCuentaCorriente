@@ -1,8 +1,13 @@
 package app;
 
 import cuentas.CuentaCorriente;
-import excepciones.ExcepcionNegocio;
+import cuentas.CuentaNoEncontradaException;
+import cuentas.SaldoInsuficienteException;
+import excepciones.DatoInvalidoException;
+import excepciones.FechaInvalidaException;
+import excepciones.Validador;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -28,81 +33,78 @@ public class Cajero {
 
     /**
      * Muestra el menú del cajero y ejecuta las opciones hasta que se elige salir.
+     * El recurso de entrada se cierra al finalizar el ciclo.
      */
     public void iniciar() {
         boolean continuar = true;
-        while (continuar) {
-            System.out.println("===== CAJERO AUTOMÁTICO =====");
-            System.out.println("1. Crear cuenta");
-            System.out.println("2. Listar cuentas");
-            System.out.println("3. Abonar");
-            System.out.println("4. Cargar");
-            System.out.println("5. Cargar con comisión");
-            System.out.println("6. Ver últimos movimientos");
-            System.out.println("0. Salir");
+        try {
+            while (continuar) {
+                System.out.println("===== CAJERO AUTOMÁTICO =====");
+                System.out.println("1. Crear cuenta");
+                System.out.println("2. Listar cuentas");
+                System.out.println("3. Abonar");
+                System.out.println("4. Cargar");
+                System.out.println("5. Cargar con comisión");
+                System.out.println("6. Ver últimos movimientos");
+                System.out.println("0. Salir");
 
-            int opcion = leerEntero("Seleccione una opción: ");
-            switch (opcion) {
-                case 1 -> crearCuenta();
-                case 2 -> listarCuentas();
-                case 3 -> abonar();
-                case 4 -> cargar();
-                case 5 -> cargarConComision();
-                case 6 -> verMovimientos();
-                case 0 -> {
-                    System.out.println("Gracias por utilizar el cajero automático. ¡Hasta pronto!");
-                    scanner.close();
-                    continuar = false;
+                String textoOpcion = leerTexto("Seleccione una opción: ");
+                int opcion;
+                try {
+                    opcion = Validador.parsearEntero(textoOpcion, "opción");
+                } catch (DatoInvalidoException e) {
+                    System.out.println("Error: " + e.getMessage());
+                    continue;
                 }
-                default -> System.out.println("Opción no válida");
+
+                switch (opcion) {
+                    case 1 -> crearCuenta();
+                    case 2 -> listarCuentas();
+                    case 3 -> abonar();
+                    case 4 -> cargar();
+                    case 5 -> cargarConComision();
+                    case 6 -> verMovimientos();
+                    case 0 -> {
+                        System.out.println("Gracias por utilizar el cajero automático. ¡Hasta pronto!");
+                        continuar = false;
+                    }
+                    default -> System.out.println("Opción no válida");
+                }
             }
+        } finally {
+            // El finally garantiza liberar el recurso aunque ocurra una excepción no controlada.
+            scanner.close();
         }
     }
 
     /**
-     * Pide los datos de una cuenta nueva y la agrega a la lista si el titular es válido.
+     * Pide los datos de una cuenta nueva y la agrega si sus datos son válidos.
      */
     private void crearCuenta() {
         String titular = leerTitular();
-        Integer saldoInicial = leerSaldoInicial();
-
-        CuentaCorriente cuenta = saldoInicial == null
-                ? new CuentaCorriente(titular)
-                : new CuentaCorriente(titular, saldoInicial);
-        cuentas.add(cuenta);
-        System.out.println("Cuenta creada: " + cuenta);
+        Integer saldoInicial = leerEnteroNoNegativoOpcional(
+                "Ingrese el saldo inicial (deje en blanco para usar 0): ", "saldo");
+        try {
+            CuentaCorriente cuenta = new CuentaCorriente(titular, saldoInicial);
+            cuentas.add(cuenta);
+            System.out.println("Cuenta creada: " + cuenta);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     /**
-     * Lee el titular y vuelve a solicitarlo hasta que no sea nulo ni esté en blanco.
+     * Lee y valida el titular, volviendo a solicitarlo si está vacío.
      *
      * @return titular validado ingresado por el usuario
      */
     private String leerTitular() {
         while (true) {
             String titular = leerTexto("Ingrese el titular: ");
-            if (CuentaCorriente.esTitularValido(titular)) {
-                return titular;
-            }
-            System.out.println("El titular es obligatorio. Intente nuevamente.");
-        }
-    }
-
-    /**
-     * Lee un saldo inicial opcional; si no es un entero, vuelve a solicitarlo.
-     *
-     * @return el saldo indicado o null si se dejó el campo en blanco
-     */
-    private Integer leerSaldoInicial() {
-        while (true) {
-            String texto = leerTexto("Ingrese el saldo inicial (deje en blanco para usar 0): ");
-            if (texto.isBlank()) {
-                return null;
-            }
             try {
-                return Integer.valueOf(texto.trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Ingrese un número entero válido o deje el campo en blanco.");
+                return Validador.validarTextoObligatorio(titular, "titular");
+            } catch (DatoInvalidoException e) {
+                System.out.println("Error: " + e.getMessage());
             }
         }
     }
@@ -121,48 +123,66 @@ public class Cajero {
     }
 
     /**
-     * Abona un monto válido a la cuenta seleccionada e informa el resultado.
+     * Abona un monto válido a la cuenta seleccionada.
+     * El finally informa el saldo incluso si la operación es rechazada.
      */
     private void abonar() {
         CuentaCorriente cuenta = seleccionarCuenta();
-        int monto = leerEntero("Ingrese el monto a abonar: ");
         try {
-            cuenta.abonar(monto);
+            int monto = leerEnteroPositivo("Ingrese el monto a abonar: ", "monto");
+            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ");
+            cuenta.abonar(monto, fecha);
             System.out.println("Operación realizada");
             System.out.println(cuenta);
-        } catch (ExcepcionNegocio e) {
-            System.out.println("Operación rechazada: " + e.getMessage());
+        } catch (SaldoInsuficienteException e) {
+            System.out.println("Operación rechazada por regla de negocio: " + e.getMessage());
+        } catch (DatoInvalidoException e) {
+            System.out.println("Operación rechazada por dato inválido: " + e.getMessage());
+        } finally {
+            System.out.println("Saldo actual de " + cuenta.getTitular() + ": $" + cuenta.getSaldo());
         }
     }
 
     /**
-     * Carga un monto válido de la cuenta seleccionada e informa el resultado.
+     * Carga un monto válido de la cuenta seleccionada.
+     * El finally informa el saldo incluso si la operación es rechazada.
      */
     private void cargar() {
         CuentaCorriente cuenta = seleccionarCuenta();
-        int monto = leerEntero("Ingrese el monto a cargar: ");
         try {
-            cuenta.cargar(monto);
+            int monto = leerEnteroPositivo("Ingrese el monto a cargar: ", "monto");
+            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ");
+            cuenta.cargar(monto, fecha);
             System.out.println("Operación realizada");
             System.out.println(cuenta);
-        } catch (ExcepcionNegocio e) {
-            System.out.println("Operación rechazada: " + e.getMessage());
+        } catch (SaldoInsuficienteException e) {
+            System.out.println("Operación rechazada por regla de negocio: " + e.getMessage());
+        } catch (DatoInvalidoException e) {
+            System.out.println("Operación rechazada por dato inválido: " + e.getMessage());
+        } finally {
+            System.out.println("Saldo actual de " + cuenta.getTitular() + ": $" + cuenta.getSaldo());
         }
     }
 
     /**
      * Carga un monto y una comisión válidos de la cuenta seleccionada.
+     * El finally informa el saldo incluso si la operación es rechazada.
      */
     private void cargarConComision() {
         CuentaCorriente cuenta = seleccionarCuenta();
-        int monto = leerEntero("Ingrese el monto a cargar: ");
-        int comision = leerEntero("Ingrese la comisión: ");
         try {
-            cuenta.cargar(monto, comision);
+            int monto = leerEnteroPositivo("Ingrese el monto a cargar: ", "monto");
+            int comision = leerEnteroPositivo("Ingrese la comisión: ", "comisión");
+            LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ");
+            cuenta.cargar(monto, comision, fecha);
             System.out.println("Operación realizada");
             System.out.println(cuenta);
-        } catch (ExcepcionNegocio e) {
-            System.out.println("Operación rechazada: " + e.getMessage());
+        } catch (SaldoInsuficienteException e) {
+            System.out.println("Operación rechazada por regla de negocio: " + e.getMessage());
+        } catch (DatoInvalidoException e) {
+            System.out.println("Operación rechazada por dato inválido: " + e.getMessage());
+        } finally {
+            System.out.println("Saldo actual de " + cuenta.getTitular() + ": $" + cuenta.getSaldo());
         }
     }
 
@@ -179,19 +199,38 @@ public class Cajero {
     }
 
     /**
-     * Muestra las cuentas y vuelve a solicitar el número hasta seleccionar una existente.
+     * Muestra las cuentas y vuelve a solicitar un número hasta seleccionar una existente.
      *
      * @return la cuenta seleccionada
      */
     private CuentaCorriente seleccionarCuenta() {
         listarCuentas();
         while (true) {
-            int numero = leerEntero("Seleccione el número de cuenta: ");
-            if (numero >= 1 && numero <= cuentas.size()) {
-                return cuentas.get(numero - 1);
+            String texto = leerTexto("Seleccione el número de cuenta: ");
+            try {
+                int numero = Validador.parsearEnteroPositivo(texto, "número de cuenta");
+                return buscarCuenta(numero);
+            } catch (DatoInvalidoException e) {
+                System.out.println("Error: " + e.getMessage());
+            } catch (CuentaNoEncontradaException e) {
+                System.out.println("Error: " + e.getMessage());
             }
-            System.out.println("Número de cuenta no válido. Intente nuevamente.");
         }
+    }
+
+    /**
+     * Busca una cuenta usando su número contado desde 1.
+     *
+     * @param numero número de cuenta que se desea buscar
+     * @return cuenta encontrada
+     * @throws CuentaNoEncontradaException si el número no corresponde a una cuenta registrada
+     */
+    private CuentaCorriente buscarCuenta(int numero) {
+        if (numero < 1 || numero > cuentas.size()) {
+            throw new CuentaNoEncontradaException("La cuenta N° " + numero + " no existe. Hay "
+                    + cuentas.size() + " cuentas registradas.");
+        }
+        return cuentas.get(numero - 1);
     }
 
     /**
@@ -206,18 +245,60 @@ public class Cajero {
     }
 
     /**
-     * Lee un número entero y vuelve a preguntar ante una entrada no numérica.
+     * Lee un entero positivo y vuelve a preguntar si el dato no es válido.
      *
-     * @param mensaje texto que se muestra antes de leer
-     * @return número entero ingresado por el usuario
+     * @param mensaje mensaje que acompaña la solicitud
+     * @param campo nombre del campo para la validación
+     * @return entero mayor que cero
      */
-    private int leerEntero(String mensaje) {
+    private int leerEnteroPositivo(String mensaje, String campo) {
         while (true) {
             String texto = leerTexto(mensaje);
             try {
-                return Integer.parseInt(texto.trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Entrada no válida. Ingrese un número entero.");
+                return Validador.parsearEnteroPositivo(texto, campo);
+            } catch (DatoInvalidoException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Lee un entero no negativo opcional; una entrada en blanco devuelve null.
+     *
+     * @param mensaje mensaje que acompaña la solicitud
+     * @param campo nombre del campo para la validación
+     * @return entero no negativo o null si se dejó en blanco
+     */
+    private Integer leerEnteroNoNegativoOpcional(String mensaje, String campo) {
+        while (true) {
+            String texto = leerTexto(mensaje);
+            if (texto.isBlank()) {
+                return null;
+            }
+            try {
+                return Validador.parsearEnteroNoNegativo(texto, campo);
+            } catch (DatoInvalidoException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Lee una fecha y utiliza la fecha actual si la entrada está en blanco.
+     *
+     * @param mensaje mensaje que acompaña la solicitud
+     * @return fecha ingresada o la fecha actual
+     */
+    private LocalDate leerFecha(String mensaje) {
+        while (true) {
+            String texto = leerTexto(mensaje);
+            if (texto.isBlank()) {
+                return LocalDate.now();
+            }
+            try {
+                return Validador.parsearFecha(texto);
+            } catch (FechaInvalidaException e) {
+                System.out.println("Error: " + e.getMessage());
             }
         }
     }

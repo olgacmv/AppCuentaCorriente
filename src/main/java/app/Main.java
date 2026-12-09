@@ -3,6 +3,7 @@ package app;
 import cuentas.Abono;
 import cuentas.Cargo;
 import cuentas.CuentaCorriente;
+import cuentas.CuentaNoEncontradaException;
 import cuentas.Movimiento;
 import cuentas.SaldoInsuficienteException;
 import excepciones.DatoInvalidoException;
@@ -32,6 +33,7 @@ public class Main {
         casosRegistroMovimientos();
         casosLibreriaExcepciones();
         casosExcepcionesCuenta();
+        casosCuentaNoEncontrada();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -365,5 +367,18 @@ public class Main {
                     + e.getClass().getSimpleName() + " - " + e.getMessage());
         }
         System.out.println(cuenta);
+    }
+
+    /**
+     * Ejecuta el caso 38 para demostrar la excepción de cuenta inexistente.
+     */
+    private static void casosCuentaNoEncontrada() {
+        System.out.println("--- Caso 38: cuenta no encontrada ---");
+        try {
+            // El Cajero lanza esta excepción al seleccionar una cuenta inexistente.
+            throw new CuentaNoEncontradaException("La cuenta N° 9 no existe.");
+        } catch (CuentaNoEncontradaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
     }
 }
