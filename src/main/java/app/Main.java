@@ -4,6 +4,7 @@ import cuentas.Abono;
 import cuentas.Cargo;
 import cuentas.CuentaCorriente;
 import cuentas.Movimiento;
+import cuentas.SaldoInsuficienteException;
 import excepciones.DatoInvalidoException;
 import excepciones.ExcepcionNegocio;
 import excepciones.FechaInvalidaException;
@@ -30,6 +31,7 @@ public class Main {
         casosMovimientos();
         casosRegistroMovimientos();
         casosLibreriaExcepciones();
+        casosExcepcionesCuenta();
 
         Cajero cajero = new Cajero();
         cajero.iniciar();
@@ -49,10 +51,14 @@ public class Main {
         System.out.println("Cuenta 2 -> Titular: " + cuenta2.getTitular()
                 + " | Saldo: " + cuenta2.getSaldo());
 
-        // Caso 3: saldo inicial negativo -> la validación lo deja en 0
-        CuentaCorriente cuenta3 = new CuentaCorriente("Ana Rojas", -10000);
-        System.out.println("Cuenta 3 -> Titular: " + cuenta3.getTitular()
-                + " | Saldo: " + cuenta3.getSaldo());
+        // Caso 3: rechazar un saldo inicial negativo.
+        System.out.println("--- Caso 3: rechazar un saldo inicial negativo ---");
+        try {
+            new CuentaCorriente("Ana Rojas", -10000);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+            System.out.println("La cuenta de Ana Rojas no se creó: un saldo inicial negativo se rechaza.");
+        }
     }
 
     /**
@@ -73,9 +79,13 @@ public class Main {
         cuenta2.setSaldo(75000);
         System.out.println(cuenta2);
 
-        // Caso 6: asignar un saldo negativo con setSaldo -> queda en 0
+        // Caso 6: rechazar un saldo negativo sin modificar la cuenta.
         System.out.println("--- Caso 6: asignar un saldo negativo con setSaldo ---");
-        cuenta2.setSaldo(-20000);
+        try {
+            cuenta2.setSaldo(-20000);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
         System.out.println(cuenta2);
     }
 
@@ -88,46 +98,51 @@ public class Main {
         // Caso 7: abonar una cantidad válida
         System.out.println("--- Caso 7: abonar 25000 ---");
         System.out.println(cuenta4);
-        boolean abonoValido = cuenta4.abonar(25000);
-        System.out.println("Operación aplicada: " + abonoValido);
+        cuenta4.abonar(25000);
         System.out.println(cuenta4);
 
         // Caso 8: intentar abonar una cantidad negativa
         System.out.println("--- Caso 8: abonar -5000 ---");
         System.out.println(cuenta4);
-        boolean abonoNegativo = cuenta4.abonar(-5000);
-        System.out.println("Operación aplicada: " + abonoNegativo);
+        try {
+            cuenta4.abonar(-5000);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
         System.out.println(cuenta4);
 
         // Caso 9: cargar una cantidad válida
         System.out.println("--- Caso 9: cargar 30000 ---");
         System.out.println(cuenta4);
-        boolean cargaValida = cuenta4.cargar(30000);
-        System.out.println("Operación aplicada: " + cargaValida);
+        cuenta4.cargar(30000);
         System.out.println(cuenta4);
 
-        // Caso 10: cargar más que el saldo disponible
-        System.out.println("--- Caso 10: cargar 500000, más de lo disponible ---");
+        // Caso 10: cargar más que el saldo disponible y conservar el saldo.
+        System.out.println("--- Caso 10: cargar 500000, más de lo disponible: se rechaza ---");
         System.out.println(cuenta4);
-        boolean cargaExcesiva = cuenta4.cargar(500000);
-        System.out.println("Operación aplicada: " + cargaExcesiva);
+        try {
+            cuenta4.cargar(500000);
+        } catch (SaldoInsuficienteException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
         System.out.println(cuenta4);
 
         // Caso 11: abonar y cargar una cantidad con comisión
         System.out.println("--- Caso 11: abonar 50000 y cargar 10000 con comisión de 500 ---");
         System.out.println(cuenta4);
-        boolean abonoPrevio = cuenta4.abonar(50000);
-        System.out.println("Abono aplicado: " + abonoPrevio);
+        cuenta4.abonar(50000);
         System.out.println(cuenta4);
-        boolean cargaConComision = cuenta4.cargar(10000, 500);
-        System.out.println("Operación aplicada: " + cargaConComision);
+        cuenta4.cargar(10000, 500);
         System.out.println(cuenta4);
 
         // Caso 12: intentar cargar una cantidad negativa
         System.out.println("--- Caso 12: cargar -1000 ---");
         System.out.println(cuenta4);
-        boolean cargaNegativa = cuenta4.cargar(-1000);
-        System.out.println("Operación aplicada: " + cargaNegativa);
+        try {
+            cuenta4.cargar(-1000);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
         System.out.println(cuenta4);
     }
 
@@ -176,7 +191,7 @@ public class Main {
         System.out.println("--- Caso 18: crear un abono con monto inválido ---");
         try {
             new Abono(fecha, -5000);
-        } catch (IllegalArgumentException e) {
+        } catch (DatoInvalidoException e) {
             System.out.println("Error esperado: " + e.getMessage());
         }
     }
@@ -200,8 +215,17 @@ public class Main {
 
         // Caso 21: rechazar operaciones inválidas sin registrarlas
         System.out.println("--- Caso 21: rechazar movimientos inválidos ---");
-        System.out.println("Abono aplicado: " + cuenta.abonar(-5000));
-        System.out.println("Carga aplicada: " + cuenta.cargar(0));
+        try {
+            cuenta.abonar(-5000);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        try {
+            cuenta.cargar(0);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        System.out.println("Cantidad de movimientos: " + cuenta.getCantidadMovimientos());
         cuenta.imprimirMovimientos();
 
         // Caso 22: conservar solamente los 10 últimos movimientos
@@ -294,5 +318,52 @@ public class Main {
             System.out.println("Capturada como ExcepcionNegocio: "
                     + e.getClass().getSimpleName() + " - " + e.getMessage());
         }
+    }
+
+    /**
+     * Ejecuta los casos 33 a 37 para demostrar las excepciones propias de la cuenta.
+     */
+    private static void casosExcepcionesCuenta() {
+        CuentaCorriente cuenta = new CuentaCorriente("Gerson Osterlund", 10000);
+
+        // Caso 33: rechazar una carga superior al saldo sin registrar movimiento.
+        System.out.println("--- Caso 33: rechazar una carga superior al saldo ---");
+        try {
+            cuenta.cargar(20000);
+        } catch (SaldoInsuficienteException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        System.out.println(cuenta);
+        cuenta.imprimirMovimientos();
+
+        // Caso 34: permitir una carga que consume exactamente todo el saldo.
+        System.out.println("--- Caso 34: cargar exactamente el saldo disponible ---");
+        cuenta.cargar(10000);
+        System.out.println(cuenta);
+
+        // Caso 35: registrar un abono con una fecha explícita.
+        System.out.println("--- Caso 35: abonar con una fecha específica ---");
+        cuenta.abonar(15000, Validador.parsearFecha("05/12/2026"));
+        cuenta.imprimirMovimientos();
+
+        // Caso 36: consultar el primer movimiento y rechazar un número fuera de rango.
+        System.out.println("--- Caso 36: consultar movimientos por número ---");
+        System.out.println("Primer movimiento: " + cuenta.getMovimiento(1));
+        try {
+            cuenta.getMovimiento(15);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        System.out.println(cuenta);
+
+        // Caso 37: la excepción propia del cajero también pertenece a la jerarquía.
+        System.out.println("--- Caso 37: capturar la excepción propia como ExcepcionNegocio ---");
+        try {
+            cuenta.cargar(999999);
+        } catch (ExcepcionNegocio e) {
+            System.out.println("Capturada como ExcepcionNegocio: "
+                    + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+        System.out.println(cuenta);
     }
 }

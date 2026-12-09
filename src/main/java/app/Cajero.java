@@ -1,6 +1,7 @@
 package app;
 
 import cuentas.CuentaCorriente;
+import excepciones.ExcepcionNegocio;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,7 +126,13 @@ public class Cajero {
     private void abonar() {
         CuentaCorriente cuenta = seleccionarCuenta();
         int monto = leerEntero("Ingrese el monto a abonar: ");
-        informarOperacion(cuenta, cuenta.abonar(monto));
+        try {
+            cuenta.abonar(monto);
+            System.out.println("Operación realizada");
+            System.out.println(cuenta);
+        } catch (ExcepcionNegocio e) {
+            System.out.println("Operación rechazada: " + e.getMessage());
+        }
     }
 
     /**
@@ -134,7 +141,13 @@ public class Cajero {
     private void cargar() {
         CuentaCorriente cuenta = seleccionarCuenta();
         int monto = leerEntero("Ingrese el monto a cargar: ");
-        informarOperacion(cuenta, cuenta.cargar(monto));
+        try {
+            cuenta.cargar(monto);
+            System.out.println("Operación realizada");
+            System.out.println(cuenta);
+        } catch (ExcepcionNegocio e) {
+            System.out.println("Operación rechazada: " + e.getMessage());
+        }
     }
 
     /**
@@ -144,7 +157,13 @@ public class Cajero {
         CuentaCorriente cuenta = seleccionarCuenta();
         int monto = leerEntero("Ingrese el monto a cargar: ");
         int comision = leerEntero("Ingrese la comisión: ");
-        informarOperacion(cuenta, cuenta.cargar(monto, comision));
+        try {
+            cuenta.cargar(monto, comision);
+            System.out.println("Operación realizada");
+            System.out.println(cuenta);
+        } catch (ExcepcionNegocio e) {
+            System.out.println("Operación rechazada: " + e.getMessage());
+        }
     }
 
     /**
@@ -200,21 +219,6 @@ public class Cajero {
             } catch (NumberFormatException e) {
                 System.out.println("Entrada no válida. Ingrese un número entero.");
             }
-        }
-    }
-
-    /**
-     * Informa si una operación se realizó y muestra el estado de la cuenta.
-     *
-     * @param cuenta cuenta que participó en la operación
-     * @param realizada resultado booleano de la operación
-     */
-    private void informarOperacion(CuentaCorriente cuenta, boolean realizada) {
-        if (realizada) {
-            System.out.println("Operación realizada");
-            System.out.println(cuenta);
-        } else {
-            System.out.println("Monto inválido: la operación no se realizó");
         }
     }
 }

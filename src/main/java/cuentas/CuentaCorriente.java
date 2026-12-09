@@ -1,5 +1,8 @@
 package cuentas;
 
+import excepciones.DatoInvalidoException;
+import excepciones.Validador;
+
 import java.time.LocalDate;
 import java.util.Arrays;
 
@@ -39,6 +42,8 @@ public class CuentaCorriente {
     /**
      * Constructor 1: solo con titular.
      * Como el saldo es opcional, la cuenta parte con saldo 0.
+     *
+     * @throws DatoInvalidoException si el titular es nulo o está en blanco
      */
     public CuentaCorriente(String titular) {
         this(titular, 0); // Reutiliza el constructor 2, enviando saldo 0
@@ -47,6 +52,8 @@ public class CuentaCorriente {
     /**
      * Constructor 2: con titular y saldo inicial.
      * Valida que el titular exista y que el saldo no sea negativo.
+     *
+     * @throws DatoInvalidoException si el titular es nulo o está en blanco, o el saldo es negativo
      */
     public CuentaCorriente(String titular, Integer saldo) {
         this.titular = validarTitular(titular);
@@ -73,36 +80,28 @@ public class CuentaCorriente {
      *
      * @param titular nombre del titular que se desea validar
      * @return el titular validado
-     * @throws IllegalArgumentException si el titular es nulo o está en blanco
+     * @throws DatoInvalidoException si el titular es nulo o está en blanco
      */
     private String validarTitular(String titular) {
-        if (!esTitularValido(titular)) {
-            throw new IllegalArgumentException("El titular es obligatorio");
-        }
-        return titular;
+        return Validador.validarTextoObligatorio(titular, "titular");
     }
 
     /**
-     * Verifica el saldo y reemplaza los valores nulos o negativos por cero.
+     * Verifica el saldo y reemplaza el valor nulo por cero.
      *
      * @param saldo saldo que se desea validar
      * @return el saldo validado
+     * @throws DatoInvalidoException si el saldo es negativo
      */
     private Integer validarSaldo(Integer saldo) {
-        if (saldo == null || saldo < 0) {
+        if (saldo == null) {
             return 0;
         }
+        if (saldo < 0) {
+            throw new DatoInvalidoException(
+                    "El campo saldo no puede ser negativo. Se ingresó: " + saldo);
+        }
         return saldo;
-    }
-
-    /**
-     * Verifica que una cantidad sea distinta de nula y mayor que cero.
-     *
-     * @param cantidad cantidad que se desea validar
-     * @return true si la cantidad es válida; false en caso contrario
-     */
-    private boolean esCantidadValida(Integer cantidad) {
-        return cantidad != null && cantidad > 0;
     }
 
     // ===== GETTERS (métodos de acceso) =====
@@ -145,12 +144,30 @@ public class CuentaCorriente {
         return Arrays.copyOf(movimientos, cantidadMovimientos);
     }
 
+    /**
+     * Devuelve un movimiento contando desde 1, donde 1 corresponde al más antiguo.
+     *
+     * @param numero número del movimiento que se desea consultar
+     * @return movimiento correspondiente al número indicado
+     * @throws DatoInvalidoException si el número está fuera de los movimientos registrados
+     */
+    public Movimiento getMovimiento(int numero) {
+        if (numero < 1 || numero > cantidadMovimientos) {
+            throw new DatoInvalidoException("El movimiento N° " + numero + " no existe. La cuenta tiene "
+                    + cantidadMovimientos + " movimientos.");
+        }
+        // Se valida el rango antes de convertir el número contado desde 1 a índice desde 0,
+        // evitando que una posición inválida provoque ArrayIndexOutOfBoundsException.
+        return movimientos[numero - 1];
+    }
+
     // ===== SETTERS =====
 
     /**
      * Actualiza el titular de la cuenta después de validarlo.
      *
      * @param titular nuevo titular de la cuenta
+     * @throws DatoInvalidoException si el titular es nulo o está en blanco
      */
     public void setTitular(String titular) {
         this.titular = validarTitular(titular);
@@ -160,6 +177,7 @@ public class CuentaCorriente {
      * Actualiza el saldo de la cuenta después de validarlo.
      *
      * @param saldo nuevo saldo de la cuenta
+     * @throws DatoInvalidoException si el saldo es negativo
      */
     public void setSaldo(Integer saldo) {
         this.saldo = validarSaldo(saldo);
@@ -199,6 +217,11 @@ public class CuentaCorriente {
      * @param movimiento movimiento que se desea registrar
      */
     private void registrarMovimiento(Movimiento movimiento) {
+        // Con el diseño actual esto nunca ocurre: el arreglo es final y se crea en el constructor.
+        // La validación protege el método si el diseño cambia.
+        if (movimientos == null) {
+            throw new IllegalStateException("El registro de movimientos no está inicializado.");
+        }
         if (cantidadMovimientos < MAX_MOVIMIENTOS) {
             movimientos[cantidadMovimientos] = movimiento;
             cantidadMovimientos++;
@@ -207,6 +230,7 @@ public class CuentaCorriente {
 
         // Se recorre desde la posición 1 hasta la última.
         // Cada elemento ocupa la posición anterior y el elemento 0 queda descartado.
+        // El límite i < MAX_MOVIMIENTOS evita acceder más allá del largo del arreglo.
         for (int i = 1; i < MAX_MOVIMIENTOS; i++) {
             movimientos[i - 1] = movimientos[i];
         }
@@ -220,6 +244,7 @@ public class CuentaCorriente {
      * de forma polimórfica según la subclase concreta.
      *
      * @param movimiento movimiento que se aplica y registra
+     * @throws SaldoInsuficienteException si el movimiento es un cargo que supera el saldo
      */
     private void aplicarYRegistrar(Movimiento movimiento) {
         saldo = movimiento.aplicarA(saldo);
@@ -281,45 +306,78 @@ public class CuentaCorriente {
     // ===== OPERACIONES DEL CAJERO =====
 
     /**
-     * Abona una cantidad al saldo si es distinta de nula y mayor que cero.
+     * Abona una cantidad al saldo en la fecha indicada.
      *
      * @param cantidad cantidad que se desea abonar
-     * @return true si el abono se aplica; false si la cantidad no es válida
+     * @param fecha fecha del movimiento
+     * @throws DatoInvalidoException si la cantidad no es mayor que cero
+     * @throws excepciones.FechaInvalidaException si la fecha es nula
      */
-    public boolean abonar(Integer cantidad) {
-        if (!esCantidadValida(cantidad)) {
-            return false;
-        }
-        aplicarYRegistrar(new Abono(LocalDate.now(), cantidad));
-        return true;
+    public void abonar(Integer cantidad, LocalDate fecha) {
+        Validador.validarPositivo(cantidad, "monto");
+        aplicarYRegistrar(new Abono(fecha, cantidad));
     }
 
     /**
-     * Descuenta una cantidad válida del saldo; si supera el saldo disponible, lo deja en cero.
+     * Abona una cantidad al saldo usando la fecha actual.
+     *
+     * @param cantidad cantidad que se desea abonar
+     * @throws DatoInvalidoException si la cantidad no es mayor que cero
+     */
+    public void abonar(Integer cantidad) {
+        abonar(cantidad, LocalDate.now());
+    }
+
+    /**
+     * Descuenta una cantidad del saldo en la fecha indicada.
      *
      * @param cantidad cantidad que se desea cargar
-     * @return true si la cantidad es válida y se procesa; false si no es válida
+     * @param fecha fecha del movimiento
+     * @throws DatoInvalidoException si la cantidad no es mayor que cero
+     * @throws excepciones.FechaInvalidaException si la fecha es nula
+     * @throws SaldoInsuficienteException si la cantidad supera el saldo disponible
      */
-    public boolean cargar(Integer cantidad) {
-        if (!esCantidadValida(cantidad)) {
-            return false;
-        }
-        aplicarYRegistrar(new Cargo(LocalDate.now(), cantidad));
-        return true;
+    public void cargar(Integer cantidad, LocalDate fecha) {
+        Validador.validarPositivo(cantidad, "monto");
+        aplicarYRegistrar(new Cargo(fecha, cantidad));
     }
 
     /**
-     * Sobrecarga de cargar que descuenta la cantidad más una comisión, ambas mayores que cero.
+     * Descuenta una cantidad del saldo usando la fecha actual.
+     *
+     * @param cantidad cantidad que se desea cargar
+     * @throws DatoInvalidoException si la cantidad no es mayor que cero
+     * @throws SaldoInsuficienteException si la cantidad supera el saldo disponible
+     */
+    public void cargar(Integer cantidad) {
+        cargar(cantidad, LocalDate.now());
+    }
+
+    /**
+     * Descuenta una cantidad y su comisión del saldo en la fecha indicada.
      *
      * @param cantidad cantidad que se desea cargar
      * @param comision comisión que se suma a la cantidad cargada
-     * @return true si ambas cantidades son válidas y se procesa; false si alguna no es válida
+     * @param fecha fecha del movimiento
+     * @throws DatoInvalidoException si la cantidad o la comisión no son mayores que cero
+     * @throws excepciones.FechaInvalidaException si la fecha es nula
+     * @throws SaldoInsuficienteException si el total supera el saldo disponible
      */
-    public boolean cargar(Integer cantidad, Integer comision) {
-        if (!esCantidadValida(cantidad) || !esCantidadValida(comision)) {
-            return false;
-        }
-        aplicarYRegistrar(new Cargo(LocalDate.now(), cantidad, comision));
-        return true;
+    public void cargar(Integer cantidad, Integer comision, LocalDate fecha) {
+        Validador.validarPositivo(cantidad, "monto");
+        Validador.validarPositivo(comision, "comisión");
+        aplicarYRegistrar(new Cargo(fecha, cantidad, comision));
+    }
+
+    /**
+     * Descuenta una cantidad y su comisión del saldo usando la fecha actual.
+     *
+     * @param cantidad cantidad que se desea cargar
+     * @param comision comisión que se suma a la cantidad cargada
+     * @throws DatoInvalidoException si la cantidad o la comisión no son mayores que cero
+     * @throws SaldoInsuficienteException si el total supera el saldo disponible
+     */
+    public void cargar(Integer cantidad, Integer comision) {
+        cargar(cantidad, comision, LocalDate.now());
     }
 }

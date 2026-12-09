@@ -1,5 +1,9 @@
 package cuentas;
 
+import excepciones.DatoInvalidoException;
+import excepciones.FechaInvalidaException;
+import excepciones.Validador;
+
 import java.time.LocalDate;
 
 /**
@@ -31,18 +35,17 @@ public abstract class Movimiento implements Transaccion {
      * @param tipo tipo del movimiento
      * @param fecha fecha en que se registra el movimiento
      * @param monto monto del movimiento
-     * @throws IllegalArgumentException si el tipo es nulo, la fecha es nula o el monto no es mayor que cero
+     * @throws DatoInvalidoException si el tipo es nulo o el monto no es mayor que cero
+     * @throws FechaInvalidaException si la fecha es nula
      */
     protected Movimiento(Tipo tipo, LocalDate fecha, Integer monto) {
         if (tipo == null) {
-            throw new IllegalArgumentException("El tipo de movimiento es obligatorio");
+            throw new DatoInvalidoException("El tipo de movimiento es obligatorio.");
         }
         if (fecha == null) {
-            throw new IllegalArgumentException("La fecha es obligatoria");
+            throw new FechaInvalidaException("La fecha del movimiento es obligatoria.");
         }
-        if (monto == null || monto <= 0) {
-            throw new IllegalArgumentException("El monto debe ser mayor que 0");
-        }
+        Validador.validarPositivo(monto, "monto");
         this.tipo = tipo;
         this.fecha = fecha;
         this.monto = monto;
@@ -86,6 +89,6 @@ public abstract class Movimiento implements Transaccion {
      */
     @Override
     public String toString() {
-        return "Fecha: " + fecha + " | Tipo: " + tipo + " | Monto: " + monto;
+        return "Fecha: " + Validador.formatearFecha(fecha) + " | Tipo: " + tipo + " | Monto: " + monto;
     }
 }
