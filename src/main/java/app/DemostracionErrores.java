@@ -8,10 +8,13 @@ import excepciones.FechaInvalidaException;
 import excepciones.Validador;
 
 /**
- * Demuestra errores sintácticos, lógicos y de ejecución, además de distintas
- * formas de capturar excepciones. Un error sintáctico viola las reglas de
- * escritura de Java, lo detecta el compilador y evita que el programa se
- * ejecute, como olvidar un punto y coma. Un error lógico compila y se ejecuta,
+ * Demuestra cuatro tipos de errores: sintáctico (de escritura), de tipos
+ * (semántico, también detectado por el compilador), lógico y de ejecución
+ * ({@code Exception}), además de distintas formas de capturar excepciones.
+ * Un error sintáctico viola las reglas de escritura de Java y evita que el
+ * programa se ejecute, como olvidar un punto y coma. Un error de tipos tiene
+ * una escritura válida, pero el compilador rechaza una asignación cuyo valor
+ * no corresponde al tipo de la variable. Un error lógico compila y se ejecuta,
  * pero entrega un resultado incorrecto porque una regla está mal escrita,
  * por ejemplo usar {@code >=} en vez de {@code >}; Java no lo avisa. Un error
  * de ejecución ({@code Exception}) ocurre mientras corre el programa cuando
@@ -32,10 +35,23 @@ public final class DemostracionErrores {
      * Error aproximado del compilador: "')' expected"
      * Línea correcta: System.out.println("Saldo: " + saldo);
      *
+     */
+
+    /*
+     * ===== EJEMPLOS DE ERRORES DE TIPOS (SEMÁNTICOS) =====
+     *
+     * La línea está bien escrita, pero el compilador la rechaza porque el tipo
+     * del valor no corresponde al de la variable.
+     *
      * String titular = 123;
      * Error aproximado del compilador:
      * "incompatible types: int cannot be converted to String"
      * Línea correcta: String titular = "123";
+     *
+     * int monto = "500";
+     * Error aproximado del compilador:
+     * "incompatible types: String cannot be converted to int"
+     * Línea correcta: int monto = 500;
      */
 
     // ===== CONSTRUCTORES =====

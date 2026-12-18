@@ -130,6 +130,7 @@ public class Cajero {
         CuentaCorriente cuenta = seleccionarCuenta();
         try {
             int monto = leerEnteroPositivo("Ingrese el monto a abonar: ", "monto");
+            cuenta.validarAbonoPosible(monto);
             LocalDate fecha = leerFecha("Ingrese la fecha (DD/MM/YYYY, en blanco para hoy): ", cuenta);
             cuenta.abonar(monto, fecha);
             System.out.println("Operación realizada");
@@ -154,6 +155,7 @@ public class Cajero {
         if (cuenta.getSaldo() == 0) {
             System.out.println("La cuenta de " + cuenta.getTitular()
                     + " no tiene saldo disponible para cargos.");
+            System.out.println("Saldo actual de " + cuenta.getTitular() + ": $0");
             return;
         }
         try {
@@ -183,6 +185,7 @@ public class Cajero {
         if (cuenta.getSaldo() == 0) {
             System.out.println("La cuenta de " + cuenta.getTitular()
                     + " no tiene saldo disponible para cargos.");
+            System.out.println("Saldo actual de " + cuenta.getTitular() + ": $0");
             return;
         }
         try {

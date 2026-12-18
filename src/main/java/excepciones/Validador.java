@@ -62,11 +62,13 @@ public final class Validador {
     }
 
     /**
-     * Valida que el texto obligatorio contenga únicamente letras y espacios.
+     * Valida que el titular contenga únicamente letras y espacios.
+     * Solo se admiten letras (incluidas tildes y ñ) y espacios; se rechazan
+     * apóstrofos y guiones. Los espacios repetidos se dejan en uno.
      *
      * @param texto texto que se validará
      * @param campo nombre del campo para el mensaje de error
-     * @return texto sin espacios en los extremos
+     * @return texto sin espacios en los extremos y con los espacios repetidos reducidos
      * @throws DatoInvalidoException si el texto está vacío o contiene caracteres que no son letras ni espacios
      */
     public static String validarSoloLetras(String texto, String campo) {
@@ -75,7 +77,15 @@ public final class Validador {
             throw new DatoInvalidoException("El campo " + campo
                     + " solo puede contener letras y espacios. Se ingresó: '" + texto + "'");
         }
-        return textoValidado;
+        StringBuilder textoNormalizado = new StringBuilder();
+        for (int i = 0; i < textoValidado.length(); i++) {
+            char caracter = textoValidado.charAt(i);
+            if (caracter != ' ' || textoNormalizado.length() == 0
+                    || textoNormalizado.charAt(textoNormalizado.length() - 1) != ' ') {
+                textoNormalizado.append(caracter);
+            }
+        }
+        return textoNormalizado.toString();
     }
 
     /**
@@ -84,16 +94,42 @@ public final class Validador {
      * @param texto texto que se convertirá
      * @param campo nombre del campo para el mensaje de error
      * @return número entero convertido
-     * @throws DatoInvalidoException si el texto es obligatorio o no representa un entero
+     * @throws DatoInvalidoException si el texto es obligatorio, no representa un entero o supera el máximo permitido
      */
     public static int parsearEntero(String texto, String campo) {
         String textoValidado = validarTextoObligatorio(texto, campo);
         try {
             return Integer.parseInt(textoValidado);
         } catch (NumberFormatException e) {
+            if (esSoloDigitos(textoValidado)) {
+                throw new DatoInvalidoException("El campo " + campo + " supera el máximo permitido ("
+                        + Integer.MAX_VALUE + "). Se ingresó: '" + texto + "'", e);
+            }
             throw new DatoInvalidoException(
                     "El campo " + campo + " debe ser un número entero. Se ingresó: '" + texto + "'", e);
         }
+    }
+
+    /**
+     * Comprueba que el texto contenga dígitos y, opcionalmente, un signo menos inicial.
+     *
+     * @param texto texto que se comprobará
+     * @return true si contiene uno o más dígitos con un signo menos opcional al inicio
+     */
+    private static boolean esSoloDigitos(String texto) {
+        int inicio = 0;
+        if (texto.startsWith("-")) {
+            inicio = 1;
+        }
+        if (inicio == texto.length()) {
+            return false;
+        }
+        for (int i = inicio; i < texto.length(); i++) {
+            if (!Character.isDigit(texto.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

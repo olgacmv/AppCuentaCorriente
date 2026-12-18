@@ -17,6 +17,7 @@ public class CuentaCorriente {
     // Son "private": solo esta clase puede modificarlos directamente (encapsulamiento).
     private String titular;   // Nombre del dueño de la cuenta (obligatorio)
     private Integer saldo;    // Dinero disponible en la cuenta (opcional, parte en 0)
+    private final LocalDate fechaApertura;
 
     // ===== ATRIBUTOS DEL REGISTRO DE MOVIMIENTOS =====
     // El array es private para mantener encapsulado el registro, que solo cambia
@@ -47,7 +48,7 @@ public class CuentaCorriente {
      * @throws DatoInvalidoException si el titular es inválido
      */
     public CuentaCorriente(String titular) {
-        this(titular, 0); // Reutiliza el constructor 2, enviando saldo 0
+        this(titular, 0, LocalDate.now());
     }
 
     /**
@@ -57,8 +58,29 @@ public class CuentaCorriente {
      * @throws DatoInvalidoException si el titular es inválido o el saldo es negativo
      */
     public CuentaCorriente(String titular, Integer saldo) {
+        this(titular, saldo, LocalDate.now());
+    }
+
+    /**
+     * Construye una cuenta con titular, saldo inicial y fecha de apertura.
+     *
+     * @param titular nombre del titular de la cuenta
+     * @param saldo saldo inicial de la cuenta
+     * @param fechaApertura fecha en que se abrió la cuenta
+     * @throws DatoInvalidoException si el titular es inválido o el saldo es negativo
+     * @throws FechaInvalidaException si la fecha de apertura es nula o futura
+     */
+    public CuentaCorriente(String titular, Integer saldo, LocalDate fechaApertura) {
+        if (fechaApertura == null) {
+            throw new FechaInvalidaException("La fecha de apertura de la cuenta es obligatoria.");
+        }
+        if (fechaApertura.isAfter(LocalDate.now())) {
+            throw new FechaInvalidaException("La fecha de apertura "
+                    + Validador.formatearFecha(fechaApertura) + " es futura.");
+        }
         this.titular = validarTitular(titular);
         this.saldo = validarSaldo(saldo);
+        this.fechaApertura = fechaApertura;
         this.movimientos = new Movimiento[MAX_MOVIMIENTOS];
         this.cantidadMovimientos = 0;
     }
@@ -125,6 +147,15 @@ public class CuentaCorriente {
      */
     public Integer getSaldo() {
         return saldo;
+    }
+
+    /**
+     * Devuelve la fecha de apertura de la cuenta.
+     *
+     * @return fecha de apertura
+     */
+    public LocalDate getFechaApertura() {
+        return fechaApertura;
     }
 
     /**
@@ -255,11 +286,12 @@ public class CuentaCorriente {
 
     /**
      * Valida que la fecha del movimiento no sea futura ni anterior al último
-     * movimiento, para mantener el registro en orden cronológico. Es público
-     * para que el cajero pueda validar la fecha apenas se ingresa.
+     * movimiento ni anterior a la apertura, para mantener el registro en orden
+     * cronológico. Es público para que el cajero pueda validar la fecha apenas
+     * se ingresa.
      *
      * @param fecha fecha que se desea validar
-     * @throws FechaInvalidaException si la fecha es nula, futura o anterior al último movimiento
+     * @throws FechaInvalidaException si la fecha es nula, futura, anterior a la apertura o al último movimiento
      */
     public void validarFechaMovimiento(LocalDate fecha) {
         if (fecha == null) {
@@ -269,6 +301,11 @@ public class CuentaCorriente {
             throw new FechaInvalidaException("La fecha " + Validador.formatearFecha(fecha)
                     + " es futura. No se pueden registrar movimientos con fecha posterior a hoy.");
         }
+        if (fecha.isBefore(fechaApertura)) {
+            throw new FechaInvalidaException("La fecha " + Validador.formatearFecha(fecha)
+                    + " es anterior a la apertura de la cuenta ("
+                    + Validador.formatearFecha(fechaApertura) + ").");
+        }
         if (cantidadMovimientos > 0) {
             LocalDate fechaUltimo = movimientos[cantidadMovimientos - 1].getFecha();
             if (fecha.isBefore(fechaUltimo)) {
@@ -276,6 +313,22 @@ public class CuentaCorriente {
                         + " es anterior al último movimiento de la cuenta ("
                         + Validador.formatearFecha(fechaUltimo) + "). Los movimientos se registran en orden.");
             }
+        }
+    }
+
+    /**
+     * Comprueba si un abono puede sumarse al saldo antes de solicitar la fecha.
+     * {@code Abono.aplicarA} mantiene la validación como respaldo.
+     *
+     * @param monto monto que se desea abonar
+     * @throws DatoInvalidoException si el abono supera el saldo máximo permitido
+     */
+    public void validarAbonoPosible(int monto) {
+        try {
+            Math.addExact(saldo, monto);
+        } catch (ArithmeticException e) {
+            throw new DatoInvalidoException("El abono supera el saldo máximo permitido ($"
+                    + Integer.MAX_VALUE + ").", e);
         }
     }
 

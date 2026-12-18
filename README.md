@@ -176,6 +176,18 @@ La versión entregada en la Evaluación 2 quedó marcada con la etiqueta de Git 
 - [x] **Fechas**: no se aceptan fechas futuras ni anteriores al último movimiento.
 - [x] **Saldo**: en los cargos se avisa antes de pedir más datos si el saldo no alcanza (casos 43 a 46).
 
+**Ajustes por retroalimentación del profesor**:
+
+- [x] **Errores de tipos**: separados de los sintácticos en `DemostracionErrores`.
+- [x] **Desbordamiento**: el abono usa `Math.addExact` y rechaza un saldo que supere el máximo (casos 47 y 48).
+
+**Ajustes menores por pruebas manuales**:
+
+- [x] **Números grandes**: mensaje específico cuando el número no cabe en un int.
+- [x] **Titular**: los espacios repetidos se dejan en uno. Regla de negocio: solo letras (con tildes y ñ) y espacios.
+- [x] **Fecha de apertura**: no se aceptan movimientos anteriores a la apertura de la cuenta.
+- [x] **Avisos tempranos**: el abono que supera el saldo máximo se rechaza antes de pedir la fecha; el aviso de saldo 0 muestra el saldo actual (casos 49 a 52).
+
 ## Autores
 
 - **Olga Mendez**

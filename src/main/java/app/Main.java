@@ -328,7 +328,8 @@ public class Main {
      * Ejecuta los casos 33 a 37 para demostrar las excepciones propias de la cuenta.
      */
     private static void casosExcepcionesCuenta() {
-        CuentaCorriente cuenta = new CuentaCorriente("Gerson Osterlund", 10000);
+        CuentaCorriente cuenta = new CuentaCorriente("Gerson Osterlund", 10000,
+                Validador.parsearFecha("01/12/2026"));
 
         // Caso 33: rechazar una carga superior al saldo sin registrar movimiento.
         System.out.println("--- Caso 33: rechazar una carga superior al saldo ---");
@@ -420,7 +421,8 @@ public class Main {
         System.out.println(cuentaValida);
 
         System.out.println("--- Caso 44: rechazar un movimiento anterior al último ---");
-        CuentaCorriente cuenta = new CuentaCorriente("Luis Vera", 50000);
+        CuentaCorriente cuenta = new CuentaCorriente("Luis Vera", 50000,
+                Validador.parsearFecha("01/12/2026"));
         cuenta.abonar(1000, Validador.parsearFecha("05/12/2026"));
         try {
             cuenta.abonar(1000, Validador.parsearFecha("01/12/2026"));
@@ -445,5 +447,59 @@ public class Main {
         }
         cuenta.validarSaldoSuficiente(40000, 500);
         System.out.println("El saldo alcanza para cargar 40500");
+
+        // Caso 47: rechazar un abono que desbordaría el saldo y no registrarlo.
+        System.out.println("--- Caso 47: rechazar un abono que supera el saldo máximo ---");
+        CuentaCorriente cuentaAna = new CuentaCorriente("Ana Soto", Integer.MAX_VALUE - 100);
+        try {
+            cuentaAna.abonar(1000);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+            System.out.println("Causa original: " + e.getCause().getClass().getSimpleName());
+        }
+        System.out.println(cuentaAna);
+        cuentaAna.imprimirMovimientos();
+
+        // Caso 48: permitir un abono que mantiene el saldo dentro del máximo.
+        System.out.println("--- Caso 48: permitir un abono dentro del saldo máximo ---");
+        cuentaAna.abonar(50);
+        System.out.println(cuentaAna);
+
+        // Caso 49: distinguir un entero demasiado grande de un texto no numérico.
+        System.out.println("--- Caso 49: validar un número entero demasiado grande ---");
+        try {
+            Validador.parsearEntero("9999999999", "monto");
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+        try {
+            Validador.parsearEntero("12a", "monto");
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        // Caso 50: normalizar los espacios repetidos del titular.
+        System.out.println("--- Caso 50: reducir espacios repetidos en el titular ---");
+        CuentaCorriente cuentaJose = new CuentaCorriente("José   María", 1000);
+        System.out.println(cuentaJose);
+
+        // Caso 51: rechazar un movimiento anterior a la fecha de apertura.
+        System.out.println("--- Caso 51: rechazar un movimiento anterior a la apertura ---");
+        CuentaCorriente cuentaPedro = new CuentaCorriente("Pedro Soto", 5000,
+                Validador.parsearFecha("10/12/2026"));
+        try {
+            cuentaPedro.abonar(1000, Validador.parsearFecha("05/12/2026"));
+        } catch (FechaInvalidaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        // Caso 52: validar anticipadamente otro abono que desbordaría el saldo.
+        System.out.println("--- Caso 52: validar un abono antes de solicitar la fecha ---");
+        try {
+            cuentaAna.validarAbonoPosible(1000);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+            System.out.println("Causa original: " + e.getCause().getClass().getSimpleName());
+        }
     }
 }

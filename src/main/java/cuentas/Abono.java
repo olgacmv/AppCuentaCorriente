@@ -1,5 +1,7 @@
 package cuentas;
 
+import excepciones.DatoInvalidoException;
+
 import java.time.LocalDate;
 
 /**
@@ -27,9 +29,20 @@ public class Abono extends Movimiento {
      *
      * @param saldo saldo antes de aplicar el abono
      * @return saldo incrementado con el monto del abono
+     * @throws DatoInvalidoException si la suma supera el máximo permitido
      */
     @Override
     public Integer aplicarA(Integer saldo) {
-        return saldo + getMonto();
+        // Sin esta protección, una suma que supera el máximo de un int "da la
+        // vuelta" a un número negativo sin avisar (desbordamiento). Cargo.aplicarA
+        // ya evita el desbordamiento sumando el monto y la comisión como long.
+        // La excepción ocurre antes de cambiar el saldo o registrar el movimiento,
+        // por lo que un abono rechazado no deja rastro.
+        try {
+            return Math.addExact(saldo, getMonto());
+        } catch (ArithmeticException e) {
+            throw new DatoInvalidoException("El abono supera el saldo máximo permitido ($"
+                    + Integer.MAX_VALUE + ").", e);
+        }
     }
 }
